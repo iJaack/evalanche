@@ -15,16 +15,24 @@
 #
 # CI rebuilds this image and fails when the sha256 differs from
 # LINUX_HELPER_SHA256 in src/signer/flock.ts or from the committed binary.
+# Stage 1 only provides a CA bundle so apt can reach snapshot.ubuntu.com over
+# HTTPS. Nothing else from it reaches the build stage.
+FROM ubuntu:24.04@sha256:f610ab94648195aa356059f5b41d6085c9d4d903c072430cdd1af7bdb646106b AS cacerts
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
 FROM ubuntu:24.04@sha256:f610ab94648195aa356059f5b41d6085c9d4d903c072430cdd1af7bdb646106b
+COPY --from=cacerts /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 
 ENV DEBIAN_FRONTEND=noninteractive
 # Ubuntu drops superseded binutils, libc6 and linux-libc-dev builds from the
 # live archive, so the pins below stop resolving. Read the archive as it was
 # on 10 Nov 2026 (snapshot.ubuntu.com) so the exact pinned toolchain still
-# installs and the helper bytes and digest stay unchanged. apt still checks
-# the Ubuntu archive signatures on the snapshot.
+# installs and the helper bytes and digest stay unchanged. apt checks TLS
+# with the copied CA bundle and still verifies the Ubuntu archive signatures.
 ARG UBUNTU_SNAPSHOT=20261110T000000Z
-RUN sed -i -E "s#^URIs: http://(archive|security)\.ubuntu\.com/ubuntu/?#URIs: http://snapshot.ubuntu.com/ubuntu/${UBUNTU_SNAPSHOT}/#" \
+RUN sed -i -E "s#^URIs: http://(archive|security)\.ubuntu\.com/ubuntu/?#URIs: https://snapshot.ubuntu.com/ubuntu/${UBUNTU_SNAPSHOT}/#" \
       /etc/apt/sources.list.d/ubuntu.sources \
  && grep -q "snapshot.ubuntu.com/ubuntu/${UBUNTU_SNAPSHOT}/" /etc/apt/sources.list.d/ubuntu.sources \
  && ! grep -E "^URIs: http://(archive|security)\.ubuntu\.com" /etc/apt/sources.list.d/ubuntu.sources \
