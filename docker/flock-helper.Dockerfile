@@ -1,6 +1,7 @@
 # Reproducible build of src/signer/helpers/flock-linux-x64.
 #
 # Image: ubuntu 24.04 amd64, digest pinned below.
+# Packages: Ubuntu archive snapshot 20261110T000000Z (UBUNTU_SNAPSHOT below).
 # Compiler: gcc-13 13.3.0-6ubuntu2~24.04.1 (Ubuntu GCC 13.3).
 # Linker: binutils 2.42-4ubuntu2.10.
 # Headers: libc6-dev 2.39-0ubuntu8.9, linux-libc-dev 6.8.0-147.147.
@@ -17,7 +18,17 @@
 FROM ubuntu:24.04@sha256:f610ab94648195aa356059f5b41d6085c9d4d903c072430cdd1af7bdb646106b
 
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update \
+# Ubuntu drops superseded binutils, libc6 and linux-libc-dev builds from the
+# live archive, so the pins below stop resolving. Read the archive as it was
+# on 10 Nov 2026 (snapshot.ubuntu.com) so the exact pinned toolchain still
+# installs and the helper bytes and digest stay unchanged. apt still checks
+# the Ubuntu archive signatures on the snapshot.
+ARG UBUNTU_SNAPSHOT=20261110T000000Z
+RUN sed -i -E "s#^URIs: http://(archive|security)\.ubuntu\.com/ubuntu/?#URIs: http://snapshot.ubuntu.com/ubuntu/${UBUNTU_SNAPSHOT}/#" \
+      /etc/apt/sources.list.d/ubuntu.sources \
+ && grep -q "snapshot.ubuntu.com/ubuntu/${UBUNTU_SNAPSHOT}/" /etc/apt/sources.list.d/ubuntu.sources \
+ && ! grep -E "^URIs: http://(archive|security)\.ubuntu\.com" /etc/apt/sources.list.d/ubuntu.sources \
+ && apt-get update \
  && apt-get install -y --no-install-recommends \
       gcc-13=13.3.0-6ubuntu2~24.04.1 \
       cpp-13=13.3.0-6ubuntu2~24.04.1 \
