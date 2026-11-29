@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fuji's default C-Chain RPC is now `https://api.avax-test.network/ext/bc/C/rpc`. The Routescan testnet RPC that came first returns 404, so every Fuji call without `rpcOverride` failed.
+- P-Chain and X-Chain balances are summed from UTXOs. Public Avalanche nodes on mainnet and Fuji no longer serve `platform.getBalance`, `platform.getStake` or `avm.getBalance`. Staked AVAX (current and pending) now comes from the Avalanche Data API P-Chain balances endpoint.
+- Cross-chain transfers work again in every direction. X- and P-Chain exports to C go to the wallet's bech32 C-Chain address instead of its EVM address, which the SDK rejected as invalid. C-Chain imports collect from that address and poll it for availability. C-Chain exports are signed with the EVM key, because the SDK signs with its client's X/P key, which the node rejected with an invalid signature.
 - Adds private payments through eERC (Ava Labs' Encrypted ERC) in converter mode: `agent.eerc(config)` returns an `EercClient` with register, balance, deposit, transfer (with an optional encrypted memo) and withdraw, plus five MCP tools configured by `EVALANCHE_EERC_CONTRACT`, `EVALANCHE_EERC_CIRCUITS_DIR` and `EVALANCHE_EERC_MAX_AMOUNT`. See `docs/eerc.md`.
 - `@avalabs/eerc-sdk` is an optional peer dependency loaded on first use; nothing is added to the default install or the tarball beyond the client.
 - Avalanche C-Chain and Fuji only, matching the Ecosystem License. Needs a local key; the external signer keeps denying eERC calls because encrypted amounts cannot be capped there.
