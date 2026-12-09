@@ -589,8 +589,22 @@ img, svg, video { max-width: 100%; height: auto; }
   outline-offset: 3px;
 }
 .ev-ledger-date { font-size: 0.875rem; color: var(--jk-ink-2); }
-.ev-ledger-group .ev-ledger-version { color: var(--jk-ink-2); }
-.ev-ledger-group time { white-space: nowrap; }
+.ev-ledger .ev-ledger-group > td {
+  grid-column: 1 / -1;
+  padding-inline-end: 0;
+}
+.ev-ledger-group-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--ev-ledger-gap);
+  row-gap: 0.375rem;
+}
+.ev-ledger-group .ev-ledger-version {
+  color: var(--jk-ink-2);
+  white-space: nowrap;
+}
+.ev-ledger-group .ev-ledger-date { white-space: nowrap; }
 .ev-ledger-note {
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -628,10 +642,6 @@ img, svg, video { max-width: 100%; height: auto; }
     border-bottom: 1px solid var(--jk-hair);
   }
   .ev-ledger-row { height: auto; min-height: 48px; }
-  /* Both ranges can wrap while keeping each column's first value visible. */
-  .ev-ledger tr.ev-ledger-group {
-    grid-template-columns: minmax(min-content, 1fr) minmax(min-content, max-content);
-  }
   .ev-ledger tr > * { padding: 0; border: 0; }
   .ev-ledger tr > :nth-child(-n+2) { padding-inline-end: 0; }
   .ev-ledger th[scope='col']:nth-child(-n+2) { width: auto; }
@@ -654,6 +664,10 @@ img, svg, video { max-width: 100%; height: auto; }
     background: #9ecca3;
   }
   html:has(.ev-releases-page) { scroll-padding-top: calc(11rem + var(--ev-safe-top)); }
+}
+
+@media (width < 360px) {
+  .ev-ledger-group-summary { flex-direction: column; }
 }
 
 /* ── Footer ── */

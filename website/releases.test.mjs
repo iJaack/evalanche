@@ -162,14 +162,14 @@ test('US-2: the first release row in source agrees with package.json', () => {
   assert.equal(versionLink(first)?.[2], `v${version}`);
 });
 
-test('US-3: the ledger has an accessible caption, column headers, and a row header for every release', () => {
+test('US-3: the ledger has an accessible caption, column headers, and a row header per individual release', () => {
   const html = read('releases.html');
   assert.match(html, /<table class="ev-ledger"[^>]*>\s*<caption class="ev-vh">Evalanche releases, newest first<\/caption>/);
   assert.deepEqual(Array.from(html.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g), (match) => match[1]),
     ['Version', 'Date', 'What changed']);
   const rows = bodyRows(html);
   assert.equal(rows.length, individual.length + 1);
-  for (const [, , contents] of rows) {
+  for (const [, , contents] of rows.slice(0, -1)) {
     assert.match(contents, /^\s*<th scope="row" class="ev-ledger-version"[^>]*>/);
     assert.equal((contents.match(/<td\b/g) ?? []).length, 2);
   }
@@ -196,12 +196,16 @@ test('US-3: released versions and ISO dates are complete and ordered, with accur
   const [oldestVersion, oldestDate] = grouped.at(-1).split(' ');
   const [newestVersion, newestDate] = grouped[0].split(' ');
   assert.match(attributes, /class="ev-ledger-row ev-ledger-group"/);
-  assert.doesNotMatch(range, /<a\b/);
-  assert.equal(range.match(/<th\b[^>]*>([^<]+)<\/th>/)?.[1], `${oldestVersion} – ${newestVersion}`);
+  assert.doesNotMatch(range, /<(?:a|th)\b/);
+  assert.equal((range.match(/<td\b/g) ?? []).length, 1);
+  assert.match(range, /^\s*<td colspan="3" role="cell">/);
   const time = (date) => `<time datetime="${date}">${date}</time>`;
-  assert.equal(range.match(/<td class="ev-ledger-date"[^>]*>(.*?)<\/td>/s)?.[1],
-    `${time(oldestDate)} – ${time(newestDate)}`);
-  assert.equal(range.match(/<div>([^<]+)<\/div>/)?.[1], `${grouped.length} versions, no release notes published.`);
+  const spans = [...range.matchAll(/<span class="([^"]+)">(.*?)<\/span>/gs)];
+  assert.deepEqual(spans.map(([, cls, text]) => [cls, text]), [
+    ['ev-ledger-version', `${oldestVersion} – ${newestVersion}`],
+    ['ev-ledger-date', `${time(oldestDate)} – ${time(newestDate)}`],
+    ['ev-ledger-note', `${grouped.length} versions, no release notes published.`],
+  ]);
   assert.match(rule('.ev-ledger-group .ev-ledger-version'), /color:\s*var\(--jk-ink-2\)/);
   // The range covers the supplied npm snapshot, not every possible semver between its endpoints.
   actual.push(...grouped);
@@ -214,8 +218,23 @@ test('US-3: released versions and ISO dates are complete and ordered, with accur
   assert.deepEqual(actual, published);
 });
 
+test('US-3: the group row wraps between ranges, then stacks below 360px', () => {
+  const summary = rule('.ev-ledger-group-summary');
+  assert.match(summary, /display:\s*flex/);
+  assert.match(summary, /flex-wrap:\s*wrap/);
+  assert.match(summary, /align-items:\s*baseline/);
+  assert.match(summary, /column-gap:\s*var\(--ev-ledger-gap\)/);
+  assert.match(rule('.ev-ledger .ev-ledger-group > td'), /grid-column:\s*1 \/ -1/);
+  for (const range of ['.ev-ledger-version', '.ev-ledger-date']) {
+    assert.match(rule(`.ev-ledger-group ${range}`), /white-space:\s*nowrap/);
+  }
+  assert.doesNotMatch(`${summary}${rule('.ev-ledger-group .ev-ledger-note')}${rule('.ev-ledger-note')}`, /white-space:\s*nowrap/);
+  const narrow = css.split('@media (width < 360px) {')[1] ?? '';
+  assert.match(rule('.ev-ledger-group-summary', narrow), /flex-direction:\s*column/);
+});
+
 test('US-3: each ledger note is concise without ellipsis or CSS clamping', () => {
-  for (const [i, [, , row]] of bodyRows(read('releases.html')).entries()) {
+  for (const [i, [, , row]] of bodyRows(read('releases.html')).slice(0, -1).entries()) {
     const note = row.match(/<td class="ev-ledger-note"[^>]*>\s*<div>([^<]+)<\/div>\s*<\/td>/)?.[1];
     assert.ok(note?.trim(), `row ${i + 1} needs a note`);
     assert.ok([...note.trim()].length <= 90, `row ${i + 1} is over 90 characters: ${note}`);
@@ -223,6 +242,12 @@ test('US-3: each ledger note is concise without ellipsis or CSS clamping', () =>
     assert.doesNotMatch(note, /^(?:This (?:patch )?release\b|v\d+\.\d+\.\d+\s)/i);
   }
   assert.doesNotMatch(css, /(?:-webkit-)?line-clamp\s*:/i);
+});
+
+test('US-3: the v1.9.0 note explains what pm_withdraw does', () => {
+  const row = bodyRows(read('releases.html')).find(([, , contents]) => versionLink(contents)?.[2] === 'v1.9.0');
+  assert.ok(row);
+  assert.match(row[2], /<div>Implemented pm_withdraw, so Evalanche can now withdraw Polygon USDC\.e<\/div>/);
 });
 
 test('US-3: the ledger has 12-cell columns, two-cell gaps and a distinct current marker', () => {
