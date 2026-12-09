@@ -206,3 +206,27 @@ test('US-7: the website build emits the historical ledger and stamps the home pi
     assert.equal(output('releases.html'), releaseFixture);
   }, { 'releases.html': releaseFixture });
 });
+
+test('US-5: the ledger stacks below 360px and keeps its table semantics', () => {
+  const narrow = css.split('@media (width < 360px) {')[1] ?? '';
+  assert.match(rule('.ev-ledger tr', narrow), /display:\s*grid/);
+  assert.match(rule('.ev-ledger tr', narrow), /grid-template-columns:\s*minmax\(0, 1fr\) auto/);
+  assert.match(rule('.ev-ledger-note', narrow), /grid-column:\s*1 \/ -1/);
+  assert.match(rule(".ev-ledger th[scope='col']:last-child", narrow), /clip:\s*rect\(0, 0, 0, 0\)/);
+  const html = read('releases.html');
+  for (const [tag, role] of [
+    ['table', 'table'], ['thead', 'rowgroup'], ['tbody', 'rowgroup'],
+    ['tr', 'row'], ['th scope="col"', 'columnheader'], ['th scope="row"', 'rowheader'], ['td', 'cell'],
+  ]) {
+    const elements = html.match(new RegExp(`<${tag}(?=[\\s>])[^>]*>`, 'g')) ?? [];
+    assert.ok(elements.length, `missing ${tag} tags`);
+    for (const element of elements) assert.ok(element.includes(` role="${role}"`), element);
+  }
+});
+
+test('US-6: the alignment grid has no decorative background or DOM layer', () => {
+  assert.doesNotMatch(css, /gradient\(|repeating-|background-size\s*:/i);
+  for (const name of ['index.html', 'releases.html']) {
+    assert.doesNotMatch(read(name), /(?:class|id)="[^"]*\bev-(?:grid-overlay|grid-probe|grid-debug)\b/i);
+  }
+});
