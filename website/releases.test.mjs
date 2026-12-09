@@ -93,14 +93,23 @@ test('home explains the three v1.18.0 highlights in the existing numbered layout
   assert.ok(highlights);
   assert.match(highlights, /<h2 class="ev-section-title">Why v1\.18\.0 matters<\/h2>/);
   const steps = [...highlights.matchAll(/<div class="ev-step">\s*<div class="ev-step-meta">\s*<span class="ev-step-num">(\d+)<\/span>\s*<span class="ev-step-label">([^<]+)<\/span>\s*<\/div>\s*<pre class="ev-step-code"><code>([^<]+)<\/code><\/pre>/g)];
-  assert.deepEqual(steps.map(([, number, label]) => [number, label]), [
-    ['01', 'CCTP V2 between Avalanche and Base'],
-    ['02', 'Withdraw3-only Hyperliquid signer support'],
-    ['03', 'Withdrawal limits and audit'],
+  assert.deepEqual(steps.map(([, number, label, body]) => [number, label, body]), [
+    ['01', 'CCTP V2 between Avalanche and Base',
+      'Adds CCTP V2 support for native USDC transfers between Avalanche and Base, treasury to treasury. Avalanche and Base can send, and Avalanche, Base and Polygon can receive. CCTP stays off until configured.'],
+    ['02', 'Hyperliquid withdrawals only',
+      'Adds support for Hyperliquid withdrawals (withdraw3) only. It is off by default and must be enabled separately. Withdrawals can go only to the lowercase treasury address, exactly, and every other Hyperliquid signature stays denied.'],
+    ['03', 'Withdrawal limits and audit',
+      'Limits each Hyperliquid withdrawal to 35 USDC, or less if configured. Hyperliquid timestamps are saved before signing, and withdrawal details go to the existing audit log.'],
   ]);
-  assert.match(steps[0][3], /Avalanche &lt;-&gt; Base.*CCTP stays off until configured/);
-  assert.match(steps[1][3], /off by default.*lowercase treasury.*remains denied/);
-  assert.match(steps[2][3], /35 USDC.*persisted before signing.*hash-chained audit log/);
+});
+
+test('the social card shows the three approved release highlights without changing their style', () => {
+  const points = read('social-card.svg').matchAll(/<text x="138" y="(470|504|538)" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="26">([^<]+)<\/text>/g);
+  assert.deepEqual(Array.from(points, ([, y, label]) => [y, label]), [
+    ['470', 'CCTP V2 Avalanche ↔ Base'],
+    ['504', 'Hyperliquid withdrawals only'],
+    ['538', 'Withdrawal limits and audit'],
+  ]);
 });
 
 // Snapshot of the version/date pairs in the supplied npm release data.

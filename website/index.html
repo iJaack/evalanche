@@ -127,21 +127,21 @@ console.log(agent.getChainInfo()); // BEAM, not AVAX</code></pre>
                 <span class="ev-step-num">01</span>
                 <span class="ev-step-label">CCTP V2 between Avalanche and Base</span>
               </div>
-              <pre class="ev-step-code"><code>Includes the CCTP V2 Avalanche &lt;-&gt; Base work live in 1.17.0-rc.8: Avalanche and Base can burn native USDC treasury to treasury, and Avalanche, Base and Polygon can receive. CCTP stays off until configured.</code></pre>
+              <pre class="ev-step-code"><code>Adds CCTP V2 support for native USDC transfers between Avalanche and Base, treasury to treasury. Avalanche and Base can send, and Avalanche, Base and Polygon can receive. CCTP stays off until configured.</code></pre>
             </div>
             <div class="ev-step">
               <div class="ev-step-meta">
                 <span class="ev-step-num">02</span>
-                <span class="ev-step-label">Withdraw3-only Hyperliquid signer support</span>
+                <span class="ev-step-label">Hyperliquid withdrawals only</span>
               </div>
-              <pre class="ev-step-code"><code>Adds a withdraw3-only Hyperliquid typed-data carve-out, off by default through explicitAllows: [&quot;hyperliquid-withdraw3&quot;]. The destination must exactly equal the lowercase treasury, and all other Hyperliquid typed data remains denied.</code></pre>
+              <pre class="ev-step-code"><code>Adds support for Hyperliquid withdrawals (withdraw3) only. It is off by default and must be enabled separately. Withdrawals can go only to the lowercase treasury address, exactly, and every other Hyperliquid signature stays denied.</code></pre>
             </div>
             <div class="ev-step">
               <div class="ev-step-meta">
                 <span class="ev-step-num">03</span>
                 <span class="ev-step-label">Withdrawal limits and audit</span>
               </div>
-              <pre class="ev-step-code"><code>Enforces a 35 USDC per-withdrawal hard cap, lowerable with hyperliquidWithdrawMaxUsdc. Hyperliquid timestamps are persisted before signing and withdrawal details go to the existing hash-chained audit log.</code></pre>
+              <pre class="ev-step-code"><code>Limits each Hyperliquid withdrawal to 35 USDC, or less if configured. Hyperliquid timestamps are saved before signing, and withdrawal details go to the existing audit log.</code></pre>
             </div>
           </div>
         </div>
