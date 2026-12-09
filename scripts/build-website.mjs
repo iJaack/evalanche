@@ -11,6 +11,7 @@ const { version } = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'),
 
 const files = [
   'index.html',
+  'releases.html',
   'evalanche.css',
   'favicon.svg',
   'social-card.svg',

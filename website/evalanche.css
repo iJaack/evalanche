@@ -527,6 +527,91 @@ img, svg, video { max-width: 100%; height: auto; }
 .ev-link-sub { font-size: 0.78rem; color: var(--jk-t3); margin-top: 0.2rem; font-family: monospace; }
 .ev-link-arrow { color: var(--jk-accent-text); font-size: 1.1rem; }
 
+/* ── Release ledger ── */
+.ev-releases-page > .ev-nav {
+  /* Keep the shared bar above the content even when the links wrap. */
+  position: sticky;
+}
+.ev-releases {
+  padding-block: 3rem;
+}
+.ev-releases .ev-section-title { margin-bottom: 0.75rem; }
+.ev-releases-intro { margin: 0 0 2rem; color: var(--jk-ink-2); }
+
+.ev-ledger {
+  --ev-cell-x: 0.6rem;
+  --ev-ledger-column: calc(12 * var(--ev-cell-x));
+  --ev-ledger-gap: calc(2 * var(--ev-cell-x));
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+.ev-ledger th[scope='col'] {
+  font-size: 0.78125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jk-t3);
+}
+.ev-ledger th[scope='col']:nth-child(-n+2) {
+  box-sizing: border-box;
+  width: calc(var(--ev-ledger-column) + var(--ev-ledger-gap));
+}
+.ev-ledger tr > :nth-child(-n+2) { padding-inline-end: var(--ev-ledger-gap); }
+.ev-ledger th,
+.ev-ledger td {
+  padding: 12px 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--jk-hair);
+}
+/* A table row's height is a minimum; wrapped notes can make it taller. */
+.ev-ledger-row { height: 48px; }
+.ev-ledger-version,
+.ev-ledger-date {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  font-variant-numeric: tabular-nums;
+}
+.ev-ledger-version {
+  position: relative;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ev-ledger-version a,
+.ev-ledger-version a:visited {
+  color: var(--jk-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ev-ledger-version a:hover { text-decoration-thickness: 2px; }
+.ev-ledger-version a:focus-visible {
+  outline: 2px solid var(--jk-accent-text);
+  outline-offset: 3px;
+}
+.ev-ledger-date { font-size: 0.875rem; color: var(--jk-ink-2); }
+.ev-ledger-note {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--jk-ink-2);
+  overflow-wrap: anywhere;
+}
+.ev-ledger-note > div { max-width: 68ch; }
+.ev-ledger-row.is-current .ev-ledger-version::before {
+  content: '';
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 2px;
+  background: #9ecca3;
+}
+.ev-ledger-row.is-current .ev-ledger-version { padding-inline-start: 0.5rem; }
+.ev-ledger-current {
+  display: block;
+  margin-top: 0.25rem;
+  color: #9ecca3;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 /* ── Footer ── */
 .ev-footer {
   padding: 2rem calc(var(--ev-pad) + var(--ev-safe-right)) calc(2rem + var(--ev-safe-bottom)) calc(var(--ev-pad) + var(--ev-safe-left));

@@ -67,3 +67,142 @@ test('US-2: the build stamps the package version without changing unmarked conte
     assert.equal(output('index.html'), index.replace('v0.0.1', 'v99.8.7'));
   }, { 'index.html': index, 'releases.html': '<title>Releases</title>' });
 });
+
+// Snapshot of the version/date pairs in the supplied npm release data.
+const published = `
+v1.18.0 2026-11-09
+v1.17.0 2026-10-27
+v1.14.0 2026-10-05
+v1.13.0 2026-09-07
+v1.12.0 2026-07-10
+v1.11.0 2026-06-14
+v1.10.1 2026-06-09
+v1.9.7 2026-05-08
+v1.9.2 2026-04-22
+v1.9.0 2026-04-08
+v1.8.9 2026-04-01
+v1.8.8 2026-03-30
+v1.8.7 2026-03-30
+v1.8.6 2026-03-28
+v1.8.0 2026-03-28
+v1.7.9 2026-03-27
+v1.7.8 2026-03-26
+v1.7.7 2026-03-26
+v1.7.6 2026-03-25
+v1.7.5 2026-03-25
+v1.7.2 2026-03-24
+v1.7.1 2026-03-24
+v1.6.1 2026-03-21
+v1.5.2 2026-03-20
+v1.5.0 2026-03-19
+v1.4.0 2026-03-19
+v1.3.6 2026-03-19
+v1.3.5 2026-03-19
+v1.3.0 2026-03-17
+v1.2.0 2026-03-16
+v0.9.0 2026-03-10
+v0.8.0 2026-03-09
+v0.6.0 2026-03-06
+v0.5.0 2026-03-05
+v0.4.0 2026-03-01
+v0.3.4 2026-02-27
+v0.3.3 2026-02-27
+`.trim().split('\n');
+
+const versionsWithoutNotes = new Set(published.slice(-12).map((pair) => pair.split(' ')[0]));
+
+const bodyRows = (html) => Array.from(
+  (html.match(/<tbody\b[^>]*>(.*?)<\/tbody>/s)?.[1] ?? '').matchAll(/<tr\b([^>]*)>(.*?)<\/tr>/gs),
+);
+const versionLink = (row) => row.match(/<a href="([^"]+)">(v\d+\.\d+\.\d+)<span class="ev-vh">([^<]+)<\/span><\/a>/);
+const semverDescending = (newer, older) => {
+  const a = newer.slice(1).split('.').map(Number);
+  const b = older.slice(1).split('.').map(Number);
+  return a.map((part, i) => part - b[i]).find((difference) => difference !== 0) > 0;
+};
+
+test('US-2: the first release row in source agrees with package.json', () => {
+  const first = bodyRows(read('releases.html'))[0]?.[2] ?? '';
+  assert.equal(versionLink(first)?.[2], `v${version}`);
+});
+
+test('US-3: the ledger has an accessible caption, column headers, and a row header for every release', () => {
+  const html = read('releases.html');
+  assert.match(html, /<table class="ev-ledger"[^>]*>\s*<caption class="ev-vh">Evalanche releases, newest first<\/caption>/);
+  assert.deepEqual(Array.from(html.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g), (match) => match[1]),
+    ['Version', 'Date', 'What changed']);
+  const rows = bodyRows(html);
+  assert.equal(rows.length, published.length);
+  for (const [, , contents] of rows) {
+    assert.match(contents, /^\s*<th scope="row" class="ev-ledger-version"[^>]*>/);
+    assert.equal((contents.match(/<td\b/g) ?? []).length, 2);
+  }
+  assert.match(rows[0][1], /\bis-current\b/);
+  assert.match(rows[0][2], /<span class="ev-ledger-current">current<span class="ev-vh"> release<\/span><\/span>/);
+  assert.equal((html.match(/\bis-current\b/g) ?? []).length, 1);
+  assert.equal((html.match(/class="ev-ledger-current"/g) ?? []).length, 1);
+});
+
+test('US-3: released versions and ISO dates are complete and ordered, with accurate link labels', () => {
+  const rows = bodyRows(read('releases.html'));
+  const actual = rows.map(([, , row], i) => {
+    const link = versionLink(row);
+    assert.ok(link, `row ${i + 1} needs a stable version link, not an rc`);
+    const [, href, rowVersion, suffix] = link;
+    const date = row.match(/<time datetime="(\d{4}-\d{2}-\d{2})">\1<\/time>/)?.[1];
+    assert.ok(date, `row ${i + 1} needs an ISO date`);
+    assert.equal(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10), date);
+    const note = row.match(/<td class="ev-ledger-note"[^>]*>\s*<div>([^<]+)<\/div>\s*<\/td>/)?.[1];
+    assert.ok(note, `row ${i + 1} needs a note`);
+    if (!versionsWithoutNotes.has(rowVersion)) {
+      assert.equal(href, `https://github.com/iJaack/evalanche/releases/tag/${rowVersion}`);
+      assert.equal(suffix, ' release notes on GitHub');
+      assert.notEqual(note, 'No release notes were published for this version.');
+    } else {
+      assert.equal(href, `https://www.npmjs.com/package/evalanche/v/${rowVersion.slice(1)}`);
+      assert.equal(suffix, ' on npm');
+      assert.equal(note, 'No release notes were published for this version.');
+    }
+    return `${rowVersion} ${date}`;
+  });
+  for (let i = 1; i < actual.length; i++) {
+    const [newer, later] = actual[i - 1].split(' ');
+    const [older, earlier] = actual[i].split(' ');
+    assert.ok(semverDescending(newer, older), `${newer} should precede ${older}`);
+    assert.ok(later >= earlier, `${later} should precede ${earlier}`);
+  }
+  assert.deepEqual(actual, published);
+});
+
+test('US-3: the ledger has 12-cell columns, two-cell gaps and a distinct current marker', () => {
+  assert.match(rule('.ev-ledger'), /--ev-cell-x:\s*0\.6rem/);
+  assert.match(rule('.ev-ledger'), /calc\(12 \* var\(--ev-cell-x\)\)/);
+  assert.match(rule('.ev-ledger'), /calc\(2 \* var\(--ev-cell-x\)\)/);
+  assert.match(rule('.ev-ledger-row'), /height:\s*48px/);
+  assert.match(rule('.ev-ledger-note > div'), /max-width:\s*68ch/);
+  const current = rule('.ev-ledger-row.is-current .ev-ledger-version::before');
+  assert.match(current, /width:\s*2px/);
+  assert.match(current, /background:\s*#9ecca3/);
+  assert.match(rule('.ev-ledger-version a:hover'), /text-decoration-thickness:\s*2px/);
+  assert.match(rule('.ev-ledger-version a:focus-visible'), /outline:\s*2px solid var\(--jk-accent-text\)/);
+});
+
+test('US-4: releases identifies its route, links home and reuses the shared shell', () => {
+  const html = read('releases.html');
+  const home = read('index.html');
+  assert.match(html, /<title>Releases \u2014 Evalanche<\/title>/u);
+  assert.match(html, /<h1 class="ev-section-title">Releases<\/h1>/);
+  assert.match(html, /<a href="\/" class="ev-nav-home">← Evalanche<\/a>/);
+  assert.match(html, /<a href="\/releases" class="ev-nav-link" aria-current="page">Releases<\/a>/);
+  assert.doesNotMatch(home, /aria-current="page"/);
+  assert.equal(html.match(/<link rel="stylesheet"[^>]*>/)?.[0], home.match(/<link rel="stylesheet"[^>]*>/)?.[0]);
+  assert.equal(html.match(/<footer\b.*?<\/footer>/s)?.[0], home.match(/<footer\b.*?<\/footer>/s)?.[0]);
+});
+
+test('US-7: the website build emits the historical ledger and stamps the home pill', () => {
+  const releaseFixture = '<title>Releases</title><p>Historic version v1.0.0</p>';
+  withBuild(version, [...homeAssets, 'releases.html'], (output) => {
+    assert.equal(stamp(pill(output('index.html')) ?? ''), `v${version}`);
+    assert.equal(output('releases.html'), releaseFixture);
+  }, { 'releases.html': releaseFixture });
+});
