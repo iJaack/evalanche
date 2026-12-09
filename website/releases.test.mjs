@@ -182,6 +182,8 @@ test('US-3: the ledger has 12-cell columns, two-cell gaps and a distinct current
   assert.match(rule('.ev-ledger-note > div'), /max-width:\s*68ch/);
   const current = rule('.ev-ledger-row.is-current .ev-ledger-version::before');
   assert.match(current, /width:\s*2px/);
+  assert.match(current, /inset:\s*8px auto 8px -8px/);
+  assert.doesNotMatch(rule('.ev-ledger-row.is-current .ev-ledger-version'), /padding-inline-start:/);
   assert.match(current, /background:\s*#9ecca3/);
   assert.match(rule('.ev-ledger-version a:hover'), /text-decoration-thickness:\s*2px/);
   assert.match(rule('.ev-ledger-version a:focus-visible'), /outline:\s*2px solid var\(--jk-accent-text\)/);
@@ -207,11 +209,17 @@ test('US-7: the website build emits the historical ledger and stamps the home pi
   }, { 'releases.html': releaseFixture });
 });
 
-test('US-5: the ledger stacks below 360px and keeps its table semantics', () => {
-  const narrow = css.split('@media (width < 360px) {')[1] ?? '';
+test('US-5: the ledger stacks below 600px and keeps its table semantics', () => {
+  const narrow = css.split('@media (width < 600px) {')[1] ?? '';
   assert.match(rule('.ev-ledger tr', narrow), /display:\s*grid/);
   assert.match(rule('.ev-ledger tr', narrow), /grid-template-columns:\s*minmax\(0, 1fr\) auto/);
   assert.match(rule('.ev-ledger-note', narrow), /grid-column:\s*1 \/ -1/);
+  assert.match(rule('.ev-ledger-row.is-current .ev-ledger-version::before', narrow), /content:\s*none/);
+  const current = rule('.ev-ledger-row.is-current::before', narrow);
+  assert.match(current, /inset:\s*8px auto 8px -8px/);
+  assert.match(current, /width:\s*2px/);
+  assert.match(current, /background:\s*#9ecca3/);
+  assert.doesNotMatch(rule('.ev-ledger-row.is-current .ev-ledger-note', narrow), /padding-inline-start:/);
   assert.match(rule(".ev-ledger th[scope='col']:last-child", narrow), /clip:\s*rect\(0, 0, 0, 0\)/);
   const html = read('releases.html');
   for (const [tag, role] of [

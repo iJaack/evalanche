@@ -599,11 +599,10 @@ img, svg, video { max-width: 100%; height: auto; }
 .ev-ledger-row.is-current .ev-ledger-version::before {
   content: '';
   position: absolute;
-  inset: 8px auto 8px 0;
+  inset: 8px auto 8px -8px;
   width: 2px;
   background: #9ecca3;
 }
-.ev-ledger-row.is-current .ev-ledger-version { padding-inline-start: 0.5rem; }
 .ev-ledger-current {
   display: block;
   margin-top: 0.25rem;
@@ -612,7 +611,7 @@ img, svg, video { max-width: 100%; height: auto; }
   font-weight: 600;
 }
 
-@media (width < 360px) {
+@media (width < 600px) {
   .ev-ledger,
   .ev-ledger thead,
   .ev-ledger tbody { display: block; }
@@ -644,11 +643,10 @@ img, svg, video { max-width: 100%; height: auto; }
   .ev-ledger-row.is-current::before {
     content: '';
     position: absolute;
-    inset: 8px auto 8px 0;
+    inset: 8px auto 8px -8px;
     width: 2px;
     background: #9ecca3;
   }
-  .ev-ledger-row.is-current .ev-ledger-note { padding-inline-start: 0.5rem; }
   html:has(.ev-releases-page) { scroll-padding-top: calc(11rem + var(--ev-safe-top)); }
 }
 
