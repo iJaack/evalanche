@@ -109,7 +109,8 @@ v0.3.4 2026-02-27
 v0.3.3 2026-02-27
 `.trim().split('\n');
 
-const versionsWithoutNotes = new Set(published.slice(-12).map((pair) => pair.split(' ')[0]));
+const grouped = published.slice(-12);
+const individual = published.slice(0, -grouped.length);
 
 const bodyRows = (html) => Array.from(
   (html.match(/<tbody\b[^>]*>(.*?)<\/tbody>/s)?.[1] ?? '').matchAll(/<tr\b([^>]*)>(.*?)<\/tr>/gs),
@@ -132,7 +133,7 @@ test('US-3: the ledger has an accessible caption, column headers, and a row head
   assert.deepEqual(Array.from(html.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g), (match) => match[1]),
     ['Version', 'Date', 'What changed']);
   const rows = bodyRows(html);
-  assert.equal(rows.length, published.length);
+  assert.equal(rows.length, individual.length + 1);
   for (const [, , contents] of rows) {
     assert.match(contents, /^\s*<th scope="row" class="ev-ledger-version"[^>]*>/);
     assert.equal((contents.match(/<td\b/g) ?? []).length, 2);
@@ -145,26 +146,30 @@ test('US-3: the ledger has an accessible caption, column headers, and a row head
 
 test('US-3: released versions and ISO dates are complete and ordered, with accurate link labels', () => {
   const rows = bodyRows(read('releases.html'));
-  const actual = rows.map(([, , row], i) => {
+  const actual = rows.slice(0, -1).map(([, , row], i) => {
     const link = versionLink(row);
     assert.ok(link, `row ${i + 1} needs a stable version link, not an rc`);
     const [, href, rowVersion, suffix] = link;
     const date = row.match(/<time datetime="(\d{4}-\d{2}-\d{2})">\1<\/time>/)?.[1];
     assert.ok(date, `row ${i + 1} needs an ISO date`);
     assert.equal(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10), date);
-    const note = row.match(/<td class="ev-ledger-note"[^>]*>\s*<div>([^<]+)<\/div>\s*<\/td>/)?.[1];
-    assert.ok(note, `row ${i + 1} needs a note`);
-    if (!versionsWithoutNotes.has(rowVersion)) {
-      assert.equal(href, `https://github.com/iJaack/evalanche/releases/tag/${rowVersion}`);
-      assert.equal(suffix, ' release notes on GitHub');
-      assert.notEqual(note, 'No release notes were published for this version.');
-    } else {
-      assert.equal(href, `https://www.npmjs.com/package/evalanche/v/${rowVersion.slice(1)}`);
-      assert.equal(suffix, ' on npm');
-      assert.equal(note, 'No release notes were published for this version.');
-    }
+    assert.equal(href, `https://github.com/iJaack/evalanche/releases/tag/${rowVersion}`);
+    assert.equal(suffix, ' release notes on GitHub');
     return `${rowVersion} ${date}`;
   });
+  const [, attributes, range] = rows.at(-1);
+  const [oldestVersion, oldestDate] = grouped.at(-1).split(' ');
+  const [newestVersion, newestDate] = grouped[0].split(' ');
+  assert.match(attributes, /class="ev-ledger-row ev-ledger-group"/);
+  assert.doesNotMatch(range, /<a\b/);
+  assert.equal(range.match(/<th\b[^>]*>([^<]+)<\/th>/)?.[1], `${oldestVersion} – ${newestVersion}`);
+  const time = (date) => `<time datetime="${date}">${date}</time>`;
+  assert.equal(range.match(/<td class="ev-ledger-date"[^>]*>(.*?)<\/td>/s)?.[1],
+    `${time(oldestDate)} – ${time(newestDate)}`);
+  assert.equal(range.match(/<div>([^<]+)<\/div>/)?.[1], `${grouped.length} versions, no release notes published.`);
+  assert.match(rule('.ev-ledger-group .ev-ledger-version'), /color:\s*var\(--jk-ink-2\)/);
+  // The range covers the supplied npm snapshot, not every possible semver between its endpoints.
+  actual.push(...grouped);
   for (let i = 1; i < actual.length; i++) {
     const [newer, later] = actual[i - 1].split(' ');
     const [older, earlier] = actual[i].split(' ');
@@ -172,6 +177,17 @@ test('US-3: released versions and ISO dates are complete and ordered, with accur
     assert.ok(later >= earlier, `${later} should precede ${earlier}`);
   }
   assert.deepEqual(actual, published);
+});
+
+test('US-3: each ledger note is concise without ellipsis or CSS clamping', () => {
+  for (const [i, [, , row]] of bodyRows(read('releases.html')).entries()) {
+    const note = row.match(/<td class="ev-ledger-note"[^>]*>\s*<div>([^<]+)<\/div>\s*<\/td>/)?.[1];
+    assert.ok(note?.trim(), `row ${i + 1} needs a note`);
+    assert.ok([...note.trim()].length <= 90, `row ${i + 1} is over 90 characters: ${note}`);
+    assert.doesNotMatch(note, /…|\.\.\.|&hellip;|&#(?:8230|x2026);/i);
+    assert.doesNotMatch(note, /^(?:This (?:patch )?release\b|v\d+\.\d+\.\d+\s)/i);
+  }
+  assert.doesNotMatch(css, /(?:-webkit-)?line-clamp\s*:/i);
 });
 
 test('US-3: the ledger has 12-cell columns, two-cell gaps and a distinct current marker', () => {
