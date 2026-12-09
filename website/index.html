@@ -6,8 +6,9 @@
     <meta name="theme-color" content="#12100e" />
     <title>Evalanche — Multi-EVM agent wallet SDK</title>
     <meta
+      data-ev-version
       name="description"
-      content="Evalanche v1.14.0 is an Avalanche-first, multi-EVM agent wallet SDK for identity, payments, cross-chain execution, Avalanche L1s, and policy-guarded automation."
+      content="Evalanche v1.18.0 is an Avalanche-first, multi-EVM agent wallet SDK for identity, payments, cross-chain execution, Avalanche L1s, and policy-guarded automation."
     />
     <meta property="og:title" content="Evalanche — Multi-EVM agent wallet SDK" />
     <meta
@@ -48,7 +49,7 @@
               <span class="ev-red">eva</span>lanche
             </h1>
             <p class="ev-tagline">Avalanche-first agent wallet infrastructure with multi-EVM execution, Avalanche L1 support, and policy rails.</p>
-            <div class="ev-release-pill">Now shipping v1.14.0</div>
+            <a class="ev-release-pill" href="/releases"><span class="ev-vh">Releases, </span>Now shipping <span data-ev-version>v1.18.0</span><span class="ev-release-arrow" aria-hidden="true"> →</span></a>
             <div class="ev-badges">
               <span class="ev-badge">ERC-8004</span>
               <span class="ev-badge">x402</span>
@@ -69,7 +70,7 @@
 
           <div class="ev-hero-code">
             <div class="ev-code-bar">
-              <span class="ev-code-title">evalanche-v1.14.0.ts</span>
+              <span data-ev-version class="ev-code-title">evalanche-v1.18.0.ts</span>
             </div>
             <pre class="ev-code-body"><code>import { Evalanche, listAvalancheL1s, getAvalancheL1Network } from "evalanche";
 
@@ -119,28 +120,28 @@ console.log(agent.getChainInfo()); // BEAM, not AVAX</code></pre>
 
       <section class="ev-section" id="install">
         <div class="ev-container">
-          <h2 class="ev-section-title">Why v1.14.0 matters</h2>
+          <h2 class="ev-section-title">Why v1.18.0 matters</h2>
           <div class="ev-steps">
             <div class="ev-step">
               <div class="ev-step-meta">
                 <span class="ev-step-num">01</span>
-                <span class="ev-step-label">Official Avalanche SDK by default</span>
+                <span class="ev-step-label">CCTP V2 between Avalanche and Base</span>
               </div>
-              <pre class="ev-step-code"><code>Native X/P/C operations now run on the official @avalanche-sdk/client. The legacy Core wallet and vulnerable HPKE dependency trees are gone from fresh installs, and clean consumer audits report zero production vulnerabilities.</code></pre>
+              <pre class="ev-step-code"><code>Adds CCTP V2 support for native USDC transfers between Avalanche and Base, treasury to treasury. Avalanche and Base can send, and Avalanche, Base and Polygon can receive. CCTP stays off until configured.</code></pre>
             </div>
             <div class="ev-step">
               <div class="ev-step-meta">
                 <span class="ev-step-num">02</span>
-                <span class="ev-step-label">Avalanche L1 discovery</span>
+                <span class="ev-step-label">Hyperliquid withdrawals only</span>
               </div>
-              <pre class="ev-step-code"><code>Live mainnet and Fuji L1 catalog lookup, RPC chain ID verification, and native-token preservation, exposed as public SDK and MCP helpers. L1 wallets are EVM-only.</code></pre>
+              <pre class="ev-step-code"><code>Adds support for Hyperliquid withdrawals (withdraw3) only. It is off by default and must be enabled separately. Withdrawals can go only to the lowercase treasury address, exactly, and every other Hyperliquid signature stays denied.</code></pre>
             </div>
             <div class="ev-step">
               <div class="ev-step-meta">
                 <span class="ev-step-num">03</span>
-                <span class="ev-step-label">Leaner, hardened runtime</span>
+                <span class="ev-step-label">Withdrawal limits and audit</span>
               </div>
-              <pre class="ev-step-code"><code>dYdX support is removed (Hyperliquid remains for perpetuals). X/P/C routing, offline signing, network switching and HTTP limits are hardened. Requires Node.js 20 or newer.</code></pre>
+              <pre class="ev-step-code"><code>Limits each Hyperliquid withdrawal to 35 USDC, or less if configured. Hyperliquid timestamps are saved before signing, and withdrawal details go to the existing audit log.</code></pre>
             </div>
           </div>
         </div>

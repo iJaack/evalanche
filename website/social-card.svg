@@ -10,18 +10,18 @@
   <text x="138" y="346" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="600">Multi-EVM agent wallet SDK</text>
 
   <rect x="138" y="386" width="160" height="42" rx="21" fill="rgba(158,204,163,0.12)" stroke="rgba(158,204,163,0.35)"/>
-  <text x="218" y="413" text-anchor="middle" fill="#9ecca3" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800">NOW SHIPPING v1.14.0</text>
+  <text data-ev-version="" x="218" y="413" text-anchor="middle" fill="#9ecca3" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800">NOW SHIPPING v1.18.0</text>
 
-  <text x="138" y="470" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="26">Official Avalanche SDK</text>
-  <text x="138" y="504" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="26">Avalanche L1 discovery</text>
-  <text x="138" y="538" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="26">Node.js 20 required</text>
+  <text x="138" y="470" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="26">CCTP V2 Avalanche ↔ Base</text>
+  <text x="138" y="504" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="26">Hyperliquid withdrawals only</text>
+  <text x="138" y="538" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="26">Withdrawal limits and audit</text>
 
   <rect x="580" y="120" width="526" height="382" rx="26" fill="#1a1714" stroke="rgba(237,232,224,0.08)"/>
   <rect x="580" y="120" width="526" height="56" rx="26" fill="#12100e"/>
   <circle cx="620" cy="148" r="8" fill="rgba(237,232,224,0.12)"/>
   <circle cx="648" cy="148" r="8" fill="rgba(237,232,224,0.12)"/>
   <circle cx="676" cy="148" r="8" fill="rgba(237,232,224,0.12)"/>
-  <text x="1040" y="154" text-anchor="end" fill="rgba(237,232,224,0.60)" font-family="JetBrains Mono, monospace" font-size="18">evalanche-v1.14.0.ts</text>
+  <text data-ev-version="" x="1040" y="154" text-anchor="end" fill="rgba(237,232,224,0.60)" font-family="JetBrains Mono, monospace" font-size="18">evalanche-v1.18.0.ts</text>
 
   <rect x="622" y="218" width="432" height="220" rx="18" fill="#12100e"/>
   <text x="626" y="246" fill="#ede8e0" font-family="JetBrains Mono, monospace" font-size="15">
