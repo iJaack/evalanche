@@ -17,6 +17,12 @@ const files = [
   'social-card.svg',
 ];
 
+function stampVersion(text) {
+  // Match a semver token without consuming the code-title filename extension.
+  return text.replace(/\bv\d+\.\d+\.\d+(?:-[\w-]+(?:\.[\w-]+)*?)?(?:\+[\w-]+(?:\.[\w-]+)*?)?(?=\.ts$|\s|$)/,
+    () => `v${version}`);
+}
+
 if (!existsSync(sourceDir)) {
   console.error(`Missing website source directory: ${sourceDir}`);
   process.exit(1);
@@ -32,12 +38,13 @@ for (const file of files) {
     process.exit(1);
   }
   const to = path.join(outputDir, file);
-  if (file.endsWith('.html')) {
-    const html = readFileSync(from, 'utf8').replace(
-      /(<span data-ev-version>)[^<]*(<\/span>)/g,
-      (_match, open, close) => `${open}v${version}${close}`,
-    );
-    writeFileSync(to, html);
+  if (file === 'index.html' || file === 'social-card.svg') {
+    const markup = readFileSync(from, 'utf8')
+      .replace(/(<(span|text)\s+data-ev-version(?:="")?(?=[\s>])[^>]*>)([^<]*)(<\/\2>)/g,
+        (_match, open, _tag, text, close) => `${open}${stampVersion(text)}${close}`)
+      .replace(/(<meta\s+data-ev-version\s+name="description"\s+content=")([^"]*)(")/g,
+        (_match, open, text, close) => `${open}${stampVersion(text)}${close}`);
+    writeFileSync(to, markup);
   } else {
     cpSync(from, to);
   }

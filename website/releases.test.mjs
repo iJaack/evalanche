@@ -57,15 +57,50 @@ test('US-1: the shipping pill preserves its visible box with a 44px hit area and
   assert.match(rule('.ev-release-pill:focus-visible'), /outline-offset:\s*3px/);
 });
 
-test('US-2: the source pill agrees with package.json', () => {
-  assert.equal(stamp(pill(read('index.html')) ?? ''), `v${version}`);
+test('US-2: every marked source version agrees with package.json', () => {
+  const index = read('index.html');
+  const social = read('social-card.svg');
+  assert.equal(stamp(pill(index) ?? ''), `v${version}`);
+  assert.equal(index.match(/<meta\s+data-ev-version\s+name="description"\s+content="Evalanche (\S+) is /)?.[1], `v${version}`);
+  assert.equal(index.match(/<span data-ev-version class="ev-code-title">([^<]+)<\/span>/)?.[1], `evalanche-v${version}.ts`);
+  assert.deepEqual(Array.from(social.matchAll(/<text data-ev-version=""[^>]*>([^<]+)<\/text>/g), (match) => match[1]),
+    [`NOW SHIPPING v${version}`, `evalanche-v${version}.ts`]);
 });
 
 test('US-2: the build stamps the package version without changing unmarked content', () => {
-  const index = '<span data-ev-version>v0.0.1</span><span>v0.0.1</span>';
-  withBuild('99.8.7', [...homeAssets, 'releases.html'], (output) => {
-    assert.equal(output('index.html'), index.replace('v0.0.1', 'v99.8.7'));
-  }, { 'index.html': index, 'releases.html': '<title>Releases</title>' });
+  const index = (v) => [
+    `<meta data-ev-version name="description" content="Evalanche v${v} is a wallet SDK." />`,
+    `<span data-ev-version>v${v}</span>`,
+    `<span data-ev-version class="ev-code-title">evalanche-v${v}.ts</span>`,
+    '<meta property="og:description" content="Unmarked v0.0.1-rc.2" />',
+    '<meta name="twitter:description" content="Unmarked v0.0.1-rc.2" />',
+    '<span data-ev-version-note="unmarked">v0.0.1-rc.2</span>',
+  ].join('\n');
+  const social = (v) => `<svg><text data-ev-version="">NOW SHIPPING v${v}</text><text data-ev-version="">evalanche-v${v}.ts</text><text>v0.0.1-rc.2</text></svg>`;
+  const synthetic = '99.8.7-rc.1+fixture';
+  withBuild(synthetic, [...homeAssets, 'releases.html'], (output) => {
+    assert.equal(output('index.html'), index(synthetic));
+    assert.equal(output('social-card.svg'), social(synthetic));
+  }, {
+    'index.html': index('0.0.1-rc.2'),
+    'social-card.svg': social('0.0.1-rc.2'),
+    'releases.html': '<title>Releases</title>',
+  });
+});
+
+test('home explains the three v1.18.0 highlights in the existing numbered layout', () => {
+  const highlights = read('index.html').match(/<section class="ev-section" id="install">(.*?)<\/section>/s)?.[1];
+  assert.ok(highlights);
+  assert.match(highlights, /<h2 class="ev-section-title">Why v1\.18\.0 matters<\/h2>/);
+  const steps = [...highlights.matchAll(/<div class="ev-step">\s*<div class="ev-step-meta">\s*<span class="ev-step-num">(\d+)<\/span>\s*<span class="ev-step-label">([^<]+)<\/span>\s*<\/div>\s*<pre class="ev-step-code"><code>([^<]+)<\/code><\/pre>/g)];
+  assert.deepEqual(steps.map(([, number, label]) => [number, label]), [
+    ['01', 'CCTP V2 between Avalanche and Base'],
+    ['02', 'Withdraw3-only Hyperliquid signer support'],
+    ['03', 'Withdrawal limits and audit'],
+  ]);
+  assert.match(steps[0][3], /Avalanche &lt;-&gt; Base.*CCTP stays off until configured/);
+  assert.match(steps[1][3], /off by default.*lowercase treasury.*remains denied/);
+  assert.match(steps[2][3], /35 USDC.*persisted before signing.*hash-chained audit log/);
 });
 
 // Snapshot of the version/date pairs in the supplied npm release data.
