@@ -118,9 +118,16 @@ export class AgentServiceHost {
    * If an endpoint with the same path already exists, it is replaced.
    */
   serve(endpoint: ServiceEndpoint): void {
-    if (!endpoint.path || !endpoint.price || !endpoint.handler) {
+    if (!endpoint.path || !endpoint.handler) {
       throw new EvalancheError(
         'Endpoint requires path, price, and handler',
+        EvalancheErrorCode.DISCOVERY_ERROR,
+      );
+    }
+    // The parser accepts extra trailing zeros. Limit the configured price to 18 fractional digits.
+    if (parsePaymentAmount(endpoint.price) === undefined || (endpoint.price.split('.')[1]?.length ?? 0) > 18) {
+      throw new EvalancheError(
+        'Endpoint price must be a positive decimal string with at most 18 fractional digits',
         EvalancheErrorCode.DISCOVERY_ERROR,
       );
     }
