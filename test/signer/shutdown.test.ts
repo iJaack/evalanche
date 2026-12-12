@@ -125,7 +125,14 @@ describe('signer shutdown', () => {
 
       const secondPending = reader.next();
       writeHttp(socket, 'POST', '/v1/sign', signBody(wallet.address, verifier, '2'));
-      await inFlight;
+      await Promise.race([
+        inFlight,
+        secondPending.then(({ status }) => {
+          throw new Error(`The second request returned HTTP ${status} before entering simulation`);
+        }),
+      ]);
+      // Let the 503 reach the socket before advancing the shutdown grace timer.
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       attached.shutdown();
       release?.();
       const second = await secondPending;
@@ -133,10 +140,13 @@ describe('signer shutdown', () => {
       expect(second.body).not.toContain('signedTransaction');
       expect(second.body).not.toMatch(/"signature"/);
       expect(JSON.parse(second.body)).toMatchObject({ error: 'signer stopped' });
+      vi.advanceTimersToNextTimer();
       await vi.waitFor(() => expect(exits).toBe(1));
       attached.dispose();
       disposers.pop();
     } finally {
+      vi.useRealTimers();
+      release?.();
       socket.destroy();
     }
   });
@@ -241,11 +251,17 @@ function httpReader(socket: Socket): { next: () => Promise<{ status: number; bod
     buf = Buffer.concat([buf, chunk]);
     pump();
   });
-  socket.on('error', (error: Error) => {
-    while (failers.length > 0) failers.shift()?.(error);
-  });
+  let failure: Error | undefined;
+  const fail = (error: Error) => {
+    failure ??= error;
+    waiters.length = 0;
+    while (failers.length > 0) failers.shift()?.(failure);
+  };
+  socket.on('error', fail);
+  socket.on('close', () => fail(new Error('Socket closed before an HTTP response arrived')));
   return {
     next() {
+      if (failure) return Promise.reject(failure);
       return new Promise((resolve, reject) => {
         waiters.push(resolve);
         failers.push(reject);
