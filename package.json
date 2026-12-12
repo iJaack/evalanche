@@ -58,7 +58,7 @@
     "@nktkas/hyperliquid": "^0.33.3",
     "@scure/bip32": "1.7.0",
     "@solana/addresses": "8.5.0",
-    "ethers": "^6.13.0",
+    "ethers": "https://codeload.github.com/ethers-io/ethers.js/tar.gz/1b7195e3b41d64634a45854e74911c035356ada1",
     "viem": "^2.47.6"
   },
   "peerDependencies": {

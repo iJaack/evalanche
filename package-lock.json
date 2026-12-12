@@ -13,7 +13,7 @@
         "@nktkas/hyperliquid": "^0.33.3",
         "@scure/bip32": "1.7.0",
         "@solana/addresses": "8.5.0",
-        "ethers": "^6.13.0",
+        "ethers": "https://codeload.github.com/ethers-io/ethers.js/tar.gz/1b7195e3b41d64634a45854e74911c035356ada1",
         "viem": "^2.47.6"
       },
       "bin": {
@@ -28,6 +28,14 @@
       },
       "engines": {
         "node": ">=20"
+      },
+      "peerDependencies": {
+        "@avalabs/eerc-sdk": "^1.0.2"
+      },
+      "peerDependenciesMeta": {
+        "@avalabs/eerc-sdk": {
+          "optional": true
+        }
       }
     },
     "node_modules/@a2a-js/sdk": {
@@ -79,9 +87,9 @@
       }
     },
     "node_modules/@adraffy/ens-normalize": {
-      "version": "1.10.1",
-      "resolved": "https://registry.npmjs.org/@adraffy/ens-normalize/-/ens-normalize-1.10.1.tgz",
-      "integrity": "sha512-96Z2IP3mYmF1Xg2cDm8f1gWGf/HUVedQ3FMifV4kG/PQ4yEP51xDtRAEfhVNt5f/uzpNkZHwWQuUcu6D6K+Ekw==",
+      "version": "1.11.1",
+      "resolved": "https://registry.npmjs.org/@adraffy/ens-normalize/-/ens-normalize-1.11.1.tgz",
+      "integrity": "sha512-nhCBV3quEgesuf7c7KYfperqSS14T8bYuvJ8PcLJp6znkZpFc0AuW4qBtr8eKVyPPe/8RSr7sglCWPU5eaxwKQ==",
       "license": "MIT"
     },
     "node_modules/@avalabs/avalanchejs": {
@@ -2058,9 +2066,9 @@
       }
     },
     "node_modules/ethers": {
-      "version": "6.16.0",
-      "resolved": "https://registry.npmjs.org/ethers/-/ethers-6.16.0.tgz",
-      "integrity": "sha512-U1wulmetNymijEhpSEQ7Ct/P/Jw9/e7R1j5XIbPRydgV2DjLVMsULDlNksq3RQnFgKoLlZf88ijYtWEXcPa07A==",
+      "version": "6.17.0",
+      "resolved": "https://codeload.github.com/ethers-io/ethers.js/tar.gz/1b7195e3b41d64634a45854e74911c035356ada1",
+      "integrity": "sha512-l3UAfpweb2+KfqToPZyiWSh8XUlaw7Kn76/jQc/xeWQmE4GZkFAYrwk6JITcJ4IQNnMzpxHXUdf2WUU8fRN2iw==",
       "funding": [
         {
           "type": "individual",
@@ -2073,7 +2081,7 @@
       ],
       "license": "MIT",
       "dependencies": {
-        "@adraffy/ens-normalize": "1.10.1",
+        "@adraffy/ens-normalize": "1.11.1",
         "@noble/curves": "1.2.0",
         "@noble/hashes": "1.3.2",
         "@types/node": "22.7.5",
@@ -2905,12 +2913,6 @@
           "optional": true
         }
       }
-    },
-    "node_modules/ox/node_modules/@adraffy/ens-normalize": {
-      "version": "1.11.1",
-      "resolved": "https://registry.npmjs.org/@adraffy/ens-normalize/-/ens-normalize-1.11.1.tgz",
-      "integrity": "sha512-nhCBV3quEgesuf7c7KYfperqSS14T8bYuvJ8PcLJp6znkZpFc0AuW4qBtr8eKVyPPe/8RSr7sglCWPU5eaxwKQ==",
-      "license": "MIT"
     },
     "node_modules/ox/node_modules/@noble/curves": {
       "version": "1.9.1",
