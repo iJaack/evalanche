@@ -31,6 +31,8 @@ export interface PaymentProofPayload {
 /** Options for an x402 pay-and-fetch request */
 export interface PayAndFetchOptions {
   maxPayment: string;
+  /** Optional expected chain ID, as a number, decimal string, or hex string. */
+  chainId?: number | string;
   method?: string;
   headers?: Record<string, string>;
   body?: string;
