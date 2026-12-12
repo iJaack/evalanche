@@ -9,11 +9,9 @@ import { safeFetch } from '../utils/safe-fetch';
  * Handles the full x402 flow: request → 402 → pay → retry.
  */
 export class X402Client {
-  private readonly wallet: AgentSigner;
   private readonly facilitator: X402Facilitator;
 
   constructor(wallet: AgentSigner) {
-    this.wallet = wallet;
     this.facilitator = new X402Facilitator(wallet);
   }
 
@@ -48,7 +46,7 @@ export class X402Client {
    * 1. Make initial request
    * 2. If 402 Payment Required, parse requirements
    * 3. Validate payment doesn't exceed maxPayment
-   * 4. Create signed payment proof
+   * 4. Validate chain and resource and create a signed payment proof
    * 5. Retry with payment proof in header
    *
    * @param url - URL to fetch
@@ -57,8 +55,9 @@ export class X402Client {
    */
   async payAndFetch(url: string, options: PayAndFetchOptions): Promise<PayAndFetchResult> {
     try {
+      const target = new URL(url);
       // Step 1: Initial request
-      const initialResponse = await safeFetch(url, { timeoutMs: 15_000, maxBytes: 2_000_000,
+      const initialResponse = await safeFetch(target, { timeoutMs: 15_000, maxBytes: 2_000_000,
         method: options.method ?? 'GET',
         headers: options.headers,
         body: options.body,
@@ -87,10 +86,12 @@ export class X402Client {
       // Step 4: Create payment proof
       const proof = await this.facilitator.createPaymentProof(requirements, {
         body: options.body,
+        chainId: options.chainId,
+        url: target.href,
       });
 
       // Step 5: Retry with payment proof
-      const paidResponse = await safeFetch(url, { timeoutMs: 15_000, maxBytes: 2_000_000,
+      const paidResponse = await safeFetch(target, { timeoutMs: 15_000, maxBytes: 2_000_000,
         method: options.method ?? 'GET',
         headers: {
           ...options.headers,

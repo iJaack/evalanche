@@ -12,7 +12,7 @@ This file is a short current-state security posture note, not a historical remed
 
 - `axios`: `1.20.0`
 - `form-data`: `4.0.6`
-- `ws`: `8.21.0`
+- `ws`: `8.23.1`
 - `@protobufjs/utf8`: `1.1.2`
 - `follow-redirects`: `1.16.0`
 - `protobufjs`: `7.6.6`

@@ -3,6 +3,15 @@ import { verifyMessage } from 'ethers';
 import { EvalancheError, EvalancheErrorCode } from '../utils/errors';
 import { X402Facilitator } from '../x402/facilitator';
 import type { PaymentProofPayload, PaymentRequirements } from '../x402/types';
+import { normalizePaymentChainId, parsePaymentAmount } from '../x402/validation';
+
+interface PaymentChallenge {
+  path: string;
+  chainId: number;
+  expiresAt: number;
+  bodyHash?: string;
+  state: 'available' | 'reserved' | 'used';
+}
 
 /** Configuration for a payment-gated endpoint */
 export interface ServiceEndpoint {
@@ -97,8 +106,7 @@ export class AgentServiceHost {
   private readonly _settlementVerifier?: SettlementVerifier;
   private readonly _endpoints: Map<string, ServiceEndpoint> = new Map();
   private readonly _payments: ReceivedPayment[] = [];
-  private readonly _pendingChallenges: Map<string, { path: string; expiresAt: number; bodyHash?: string }> = new Map();
-  private readonly _usedNonces: Set<string> = new Set();
+  private readonly _challenges = new Map<string, PaymentChallenge>();
 
   constructor(agentAddress: string, options: AgentServiceHostOptions = {}) {
     this._agentAddress = agentAddress;
@@ -110,13 +118,24 @@ export class AgentServiceHost {
    * If an endpoint with the same path already exists, it is replaced.
    */
   serve(endpoint: ServiceEndpoint): void {
-    if (!endpoint.path || !endpoint.price || !endpoint.handler) {
+    if (!endpoint.path || !endpoint.handler) {
       throw new EvalancheError(
         'Endpoint requires path, price, and handler',
         EvalancheErrorCode.DISCOVERY_ERROR,
       );
     }
-    this._endpoints.set(endpoint.path, { ...endpoint, handler: endpoint.handler });
+    // The parser accepts extra trailing zeros. Limit the configured price to 18 fractional digits.
+    if (parsePaymentAmount(endpoint.price) === undefined || (endpoint.price.split('.')[1]?.length ?? 0) > 18) {
+      throw new EvalancheError(
+        'Endpoint price must be a positive decimal string with at most 18 fractional digits',
+        EvalancheErrorCode.DISCOVERY_ERROR,
+      );
+    }
+    const chainId = normalizePaymentChainId(endpoint.chainId);
+    if (chainId === undefined) {
+      throw new EvalancheError('Endpoint requires a valid chain ID', EvalancheErrorCode.DISCOVERY_ERROR);
+    }
+    this._endpoints.set(endpoint.path, { ...endpoint, chainId });
   }
 
   /** Remove an endpoint by path. Returns true if found and removed. */
@@ -215,8 +234,7 @@ export class AgentServiceHost {
 
   /**
    * Verify a base64-encoded x402 payment proof.
-   * Checks: (1) valid JSON, (2) valid signature, (3) correct payment address,
-   * (4) sufficient amount, (5) correct chain.
+   * Bind the signed payment to the issued challenge and reserve it before settlement.
    */
   private async _verifyPaymentProof(
     proof: string,
@@ -237,12 +255,15 @@ export class AgentServiceHost {
 
       this._cleanupChallenges();
 
-      const challenge = payload.nonce ? this._pendingChallenges.get(payload.nonce) : undefined;
+      const challenge = payload.nonce ? this._challenges.get(payload.nonce) : undefined;
       if (!payload.nonce || !challenge) {
         return { valid: false, reason: 'Unknown or expired payment challenge' };
       }
-      if (this._usedNonces.has(payload.nonce)) {
+      if (challenge.state === 'used') {
         return { valid: false, reason: 'Payment proof has already been used' };
+      }
+      if (challenge.state === 'reserved') {
+        return { valid: false, reason: 'Payment challenge is already being verified' };
       }
       if (payload.expiresAt && Date.now() > payload.expiresAt) {
         return { valid: false, reason: 'Payment proof has expired' };
@@ -260,9 +281,12 @@ export class AgentServiceHost {
         return { valid: false, reason: 'Payment not addressed to this agent' };
       }
 
-      // Check chain ID matches
-      if (payload.chainId !== endpoint.chainId) {
-        return { valid: false, reason: `Wrong chain: expected ${endpoint.chainId}, got ${payload.chainId}` };
+      const chainId = normalizePaymentChainId(payload.chainId);
+      if (endpoint.chainId !== challenge.chainId) {
+        return { valid: false, reason: 'Wrong chain: endpoint chain changed since the challenge was issued' };
+      }
+      if (chainId === undefined || chainId !== challenge.chainId) {
+        return { valid: false, reason: `Wrong chain: expected ${challenge.chainId}, got ${payload.chainId}` };
       }
       if (payload.currency !== endpoint.currency) {
         return { valid: false, reason: `Wrong currency: expected ${endpoint.currency}, got ${payload.currency ?? 'unknown'}` };
@@ -276,35 +300,46 @@ export class AgentServiceHost {
         return { valid: false, reason: 'Payment proof does not match request body' };
       }
 
-      // Check payment amount is sufficient (reject NaN / non-numeric values)
-      const paidAmount = Number(payload.amount);
-      const requiredAmount = Number(endpoint.price);
-      if (!Number.isFinite(paidAmount) || !Number.isFinite(requiredAmount) || paidAmount < requiredAmount) {
-        return { valid: false, reason: `Insufficient payment: expected ${endpoint.price} ${endpoint.currency}, got ${payload.amount ?? '0'}` };
+      const paidAmount = parsePaymentAmount(payload.amount);
+      const requiredAmount = parsePaymentAmount(endpoint.price);
+      if (paidAmount === undefined) {
+        return { valid: false, reason: 'Invalid payment amount' };
+      }
+      if (requiredAmount === undefined) {
+        return { valid: false, reason: 'Invalid endpoint price' };
+      }
+      if (paidAmount < requiredAmount) {
+        return { valid: false, reason: `Insufficient payment: expected ${endpoint.price} ${endpoint.currency}, got ${payload.amount}` };
       }
 
-      if (endpoint.paymentMode !== 'signed-intent') {
-        if (!this._settlementVerifier) {
-          return { valid: false, reason: 'Settlement verification is not configured' };
+      // The state check and reservation are synchronous. Retain the challenge until its TTL.
+      challenge.state = 'reserved';
+      try {
+        if (endpoint.paymentMode !== 'signed-intent') {
+          if (!this._settlementVerifier) {
+            return { valid: false, reason: 'Settlement verification is not configured' };
+          }
+          const { handler, ...publicEndpoint } = endpoint;
+          const settlement = await this._settlementVerifier({
+            payload: { ...payload, chainId },
+            endpoint: publicEndpoint,
+            path,
+            payer: recoveredAddress,
+            body,
+          });
+          if (settlement.valid !== true) {
+            return { valid: false, reason: settlement.reason ?? 'Settlement verification failed' };
+          }
         }
-        const { handler, ...publicEndpoint } = endpoint;
-        const settlement = await this._settlementVerifier({
-          payload,
-          endpoint: publicEndpoint,
-          path,
-          payer: recoveredAddress,
-          body,
-        });
-        if (!settlement.valid) {
-          return { valid: false, reason: settlement.reason ?? 'Settlement verification failed' };
-        }
+
+        // Settlement stays consumed even if the application handler later fails.
+        challenge.state = 'used';
+        return { valid: true, payer: recoveredAddress };
+      } catch {
+        return { valid: false, reason: 'Settlement verification failed' };
+      } finally {
+        if (challenge.state === 'reserved') challenge.state = 'available';
       }
-
-      this._pendingChallenges.delete(payload.nonce);
-      this._usedNonces.add(payload.nonce);
-
-      // Proof is valid
-      return { valid: true, payer: recoveredAddress };
     } catch {
       return { valid: false, reason: 'Invalid payment proof format' };
     }
@@ -321,7 +356,7 @@ export class AgentServiceHost {
     const expiresAt = issuedAt + AgentServiceHost.CHALLENGE_TTL_MS;
     const bodyHash = X402Facilitator.hashBody(body);
 
-    this._pendingChallenges.set(nonce, { path, expiresAt, bodyHash });
+    this._challenges.set(nonce, { path, chainId: endpoint.chainId, expiresAt, bodyHash, state: 'available' });
 
     return {
       facilitator: this._agentAddress,
@@ -339,10 +374,9 @@ export class AgentServiceHost {
 
   private _cleanupChallenges(): void {
     const now = Date.now();
-    for (const [nonce, challenge] of this._pendingChallenges.entries()) {
+    for (const [nonce, challenge] of this._challenges) {
       if (challenge.expiresAt <= now) {
-        this._pendingChallenges.delete(nonce);
-        this._usedNonces.delete(nonce);
+        this._challenges.delete(nonce);
       }
     }
   }
