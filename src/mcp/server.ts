@@ -196,6 +196,7 @@ const TOOLS: MCPTool[] = [
       type: 'object',
       properties: {
         url: { type: 'string', description: 'URL to fetch' },
+        chainId: { type: 'integer', minimum: 1, description: 'Optional expected payment chain ID' },
         maxPayment: { type: 'string', description: 'Maximum willing to pay in native token (e.g. "0.01")' },
         method: { type: 'string', description: 'HTTP method (default: GET)' },
         headers: { type: 'object', description: 'Additional HTTP headers' },
@@ -2909,6 +2910,7 @@ export class EvalancheMCPServer {
         case 'pay_and_fetch': {
           const fetchResult = await this.agent.payAndFetch(args.url as string, {
             maxPayment: args.maxPayment as string,
+            chainId: args.chainId as number | undefined,
             method: args.method as string | undefined,
             headers: args.headers as Record<string, string> | undefined,
             body: args.body as string | undefined,

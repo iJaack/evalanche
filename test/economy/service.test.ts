@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AgentServiceHost } from '../../src/economy/service';
 import type { ServiceEndpoint } from '../../src/economy/service';
+import { EvalancheErrorCode } from '../../src/utils/errors';
 
 // We need a real ethers Wallet to create valid signatures for verification
 import { Wallet } from 'ethers';
@@ -66,6 +67,24 @@ describe('AgentServiceHost', () => {
 
     it('should throw on missing required fields', () => {
       expect(() => host.serve(makeEndpoint({ path: '' }))).toThrow();
+    });
+
+    it.each(['0', '-0.01', '1e3', '0.0000000000000000001', '1.0000000000000000000', 1])(
+      'rejects invalid endpoint price %j before registration',
+      (price) => {
+        expect(() => host.serve(makeEndpoint({ price: price as string }))).toThrow(expect.objectContaining({
+          name: 'EvalancheError',
+          code: EvalancheErrorCode.DISCOVERY_ERROR,
+          message: expect.stringMatching(/positive decimal string with at most 18 fractional digits/i),
+        }));
+        expect(host.listEndpoints()).toHaveLength(0);
+      },
+    );
+
+    it('registers a positive endpoint price with exactly 18 fractional digits', () => {
+      const price = '0.000000000000000001';
+      host.serve(makeEndpoint({ price }));
+      expect(host.listEndpoints()[0].price).toBe(price);
     });
   });
 
