@@ -17,10 +17,17 @@ Git-based deploys are orchestrated from the repo root:
 ## Files
 
 - `index.html` — landing page
+- `releases.html` — published npm versions, newest first
 - `evalanche.css` — site styles
 - `favicon.svg` — browser icon
 - `social-card.svg` — social preview image
 - `vercel.json` — static-site deploy settings
+
+## Updating the release log
+
+When a stable npm version is published, prepend its row in `releases.html` using the UTC publish date and the release notes. Move the `is-current` class and label to the new row. Update the version/date expectations in `releases.test.mjs` and the literal shipping version in `index.html` so the source site works without a build.
+
+The build stamps the marked home version from `package.json`. The ledger is published history and is copied unchanged. The website tests detect source drift without blocking the static build itself.
 
 ## Deploy
 
