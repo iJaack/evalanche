@@ -22,6 +22,7 @@ import {
 const KEY = '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80';
 const WALLET = new Wallet(KEY).address;
 const ATTACKER = '0x000000000000000000000000000000000000dEaD';
+const CALLDATA_NOW_SEC = 1_800_000_000;
 const NPM = new Interface([
   'function mint((address token0,address token1,uint24 fee,int24 tickLower,int24 tickUpper,uint256 amount0Desired,uint256 amount1Desired,uint256 amount0Min,uint256 amount1Min,address recipient,uint256 deadline)) payable',
   'function increaseLiquidity((uint256 tokenId,uint256 amount0Desired,uint256 amount1Desired,uint256 amount0Min,uint256 amount1Min,uint256 deadline)) payable',
@@ -62,11 +63,11 @@ function poolConfig(extra: Partial<ClmmModuleConfig> = {}): ClmmModuleConfig {
   };
 }
 
-function deadline(seconds = 120): bigint {
-  return BigInt(Math.floor(Date.now() / 1000) + seconds);
+function deadline(seconds = 120, nowSec = CALLDATA_NOW_SEC): bigint {
+  return BigInt(nowSec + seconds);
 }
 
-function mintData(patch: Record<string, unknown> = {}): string {
+function mintData(patch: Record<string, unknown> = {}, nowSec = CALLDATA_NOW_SEC): string {
   return NPM.encodeFunctionData('mint', [{
     token0: AVALANCHE_WAVAX,
     token1: AVALANCHE_USDC,
@@ -78,7 +79,7 @@ function mintData(patch: Record<string, unknown> = {}): string {
     amount0Min: 1n,
     amount1Min: 1n,
     recipient: WALLET,
-    deadline: deadline(),
+    deadline: deadline(120, nowSec),
     ...patch,
   }]);
 }
@@ -88,7 +89,7 @@ function owned(ids = ['42']): SigningIntent {
 }
 
 function decode(to: string, data: string, cfg: ClmmModuleConfig | undefined = poolConfig(), value = 0n, intent?: SigningIntent) {
-  return decodeClmmCalldata(to, data, cfg, WALLET, value, Math.floor(Date.now() / 1000), intent);
+  return decodeClmmCalldata(to, data, cfg, WALLET, value, CALLDATA_NOW_SEC, intent);
 }
 
 describe('CLMM calldata gates', () => {
@@ -135,8 +136,13 @@ describe('CLMM calldata gates', () => {
     expect(() => decode(AVALANCHE_UNISWAP_V3_NPM, bad)).toThrow(/transferFrom/);
   });
 
-  it('rejects deadline, ticks, recipient, amountMin, cap, value, and an unowned token id', () => {
+  it('accepts a deadline exactly 10 minutes away and rejects later or non-future deadlines', () => {
+    expect(decode(AVALANCHE_UNISWAP_V3_NPM, mintData({ deadline: deadline(600) }))[0]?.op).toBe('mint');
     expect(() => decode(AVALANCHE_UNISWAP_V3_NPM, mintData({ deadline: deadline(601) }))).toThrow(/10 minutes/);
+    expect(() => decode(AVALANCHE_UNISWAP_V3_NPM, mintData({ deadline: deadline(0) }))).toThrow(/not in the future/);
+  });
+
+  it('rejects invalid ticks, recipient, amountMin, cap, value, and an unowned token id', () => {
     expect(() => decode(AVALANCHE_UNISWAP_V3_NPM, mintData({ tickLower: -15 }))).toThrow(/spacing|bounds/);
     expect(() => decode(AVALANCHE_UNISWAP_V3_NPM, mintData({ recipient: ATTACKER }))).toThrow(/recipient/);
     expect(() => decode(AVALANCHE_UNISWAP_V3_NPM, mintData({ amount0Min: 0n }))).toThrow(/amount0Min/);
@@ -156,6 +162,9 @@ describe('CLMM calldata gates', () => {
 });
 
 describe('CLMM signer path', () => {
+  const wallClockSec = () => Math.floor(Date.now() / 1000);
+  const liveMintData = () => mintData({}, wallClockSec());
+
   async function boot(clmm: ClmmModuleConfig | undefined, allowOverride?: Record<string, unknown>) {
     const root = await mkdtemp(join(tmpdir(), 'clmm-'));
     const verifier = generateEd25519KeyPair();
@@ -253,13 +262,13 @@ describe('CLMM signer path', () => {
 
   it('signs mint and an exact USDC approve only when the module is enabled', async () => {
     const on = await boot(poolConfig());
-    const minted = await send(on, AVALANCHE_UNISWAP_V3_NPM, mintData(), '1');
+    const minted = await send(on, AVALANCHE_UNISWAP_V3_NPM, liveMintData(), '1');
     expect(minted.signedTransaction).toMatch(/^0x/);
     const approved = await send(on, AVALANCHE_USDC, ERC20.encodeFunctionData('approve', [AVALANCHE_UNISWAP_V3_NPM, 1000n]), '2');
     expect(approved.signedTransaction).toMatch(/^0x/);
 
     const off = await boot(undefined);
-    await expect(send(off, AVALANCHE_UNISWAP_V3_NPM, mintData(), '1')).rejects.toThrow(/not allowlisted/);
+    await expect(send(off, AVALANCHE_UNISWAP_V3_NPM, liveMintData(), '1')).rejects.toThrow(/not allowlisted/);
     await expect(send(off, AVALANCHE_USDC, ERC20.encodeFunctionData('approve', [AVALANCHE_UNISWAP_V3_NPM, 1000n]), '1')).rejects.toThrow(/not allowlisted/);
     const zero = await send(on, AVALANCHE_USDC, ERC20.encodeFunctionData('approve', [AVALANCHE_UNISWAP_V3_NPM, 0n]), '3');
     expect(zero.signedTransaction).toMatch(/^0x/);
@@ -291,14 +300,14 @@ describe('CLMM signer path', () => {
   });
 
   it('denies the position manager while CLMM is off even when the allow map names it', async () => {
-    const selector = mintData().slice(0, 10);
+    const selector = liveMintData().slice(0, 10);
     const off = await boot(undefined, {
       43114: [
         { address: ATTACKER, selectors: ['0x'], roles: ['recipient'] },
         { address: AVALANCHE_UNISWAP_V3_NPM, selectors: [selector] },
       ],
     });
-    await expect(send(off, AVALANCHE_UNISWAP_V3_NPM, mintData(), '1')).rejects.toThrow(/CLMM module is disabled/);
+    await expect(send(off, AVALANCHE_UNISWAP_V3_NPM, liveMintData(), '1')).rejects.toThrow(/CLMM module is disabled/);
   });
 
   it('rejects a multicall that collects to a non-treasury recipient', async () => {
@@ -312,12 +321,12 @@ describe('CLMM signer path', () => {
   it('blocks a multicall that hides transferFrom and blocks increaseLiquidity', async () => {
     const h = await boot(poolConfig());
     const bad = NPM.encodeFunctionData('multicall', [[
-      mintData(),
+      liveMintData(),
       NPM.encodeFunctionData('transferFrom', [WALLET, ATTACKER, 1n]),
     ]]);
     await expect(send(h, AVALANCHE_UNISWAP_V3_NPM, bad, '1')).rejects.toThrow(/transferFrom/);
     const increase = NPM.encodeFunctionData('increaseLiquidity', [{
-      tokenId: 42n, amount0Desired: 10n, amount1Desired: 10n, amount0Min: 1n, amount1Min: 1n, deadline: deadline(),
+      tokenId: 42n, amount0Desired: 10n, amount1Desired: 10n, amount0Min: 1n, amount1Min: 1n, deadline: deadline(120, wallClockSec()),
     }]);
     await expect(send(h, AVALANCHE_UNISWAP_V3_NPM, increase, '2', { clmm: { ownedTokenIds: ['42'] } })).rejects.toThrow(/increaseLiquidity is disabled/);
   });
