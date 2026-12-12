@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- x402 payment challenges can be redeemed once. Payment signing and verification validate positive decimal amounts, chain IDs, and resource bindings.
+
 - Fuji's default C-Chain RPC is now `https://api.avax-test.network/ext/bc/C/rpc`. The Routescan testnet RPC that came first returns 404, so every Fuji call without `rpcOverride` failed.
 - P-Chain and X-Chain balances are summed from UTXOs. Public Avalanche nodes on mainnet and Fuji no longer serve `platform.getBalance`, `platform.getStake` or `avm.getBalance`. Staked AVAX (current and pending) now comes from the Avalanche Data API P-Chain balances endpoint.
 - Cross-chain transfers work again in every direction. X- and P-Chain exports to C go to the wallet's bech32 C-Chain address instead of its EVM address, which the SDK rejected as invalid. C-Chain imports collect from that address and poll it for availability. C-Chain exports are signed with the EVM key, because the SDK signs with its client's X/P key, which the node rejected with an invalid signature.
