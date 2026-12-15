@@ -20,6 +20,8 @@ Git-based deploys are orchestrated from the repo root:
 - `releases.html` — published npm versions, newest first
 - `evalanche.css` — site styles
 - `favicon.svg` — browser icon
+- `favicon-32.png` — 32×32 browser icon
+- `apple-touch-icon.png` — 180×180 Apple touch icon
 - `social-card.svg` — social preview image
 - `vercel.json` — static-site deploy settings
 

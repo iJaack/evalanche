@@ -1,24 +1,5 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="64" height="64" rx="16" fill="#12100e"/>
-  <circle cx="32" cy="32" r="22.5" fill="#1a1714" stroke="#e2485c" stroke-width="3"/>
-  <circle cx="32" cy="32" r="15.5" stroke="rgba(237,232,224,0.08)" stroke-width="1"/>
-
-  <path
-    d="M38 21H26C24.3431 21 23 22.3431 23 24V40C23 41.6569 24.3431 43 26 43H38"
-    stroke="#ede8e0"
-    stroke-width="3.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <path d="M26.5 32H37" stroke="#ede8e0" stroke-width="3.5" stroke-linecap="round"/>
-
-  <circle cx="17" cy="23" r="2.3" fill="#e2485c"/>
-  <circle cx="47" cy="19" r="2.1" fill="#e2485c"/>
-  <circle cx="49" cy="43" r="2.3" fill="#e2485c"/>
-  <circle cx="19" cy="48" r="2.1" fill="#e2485c"/>
-
-  <path d="M19 24.5L23 26" stroke="#e2485c" stroke-width="1.4" stroke-linecap="round" opacity="0.92"/>
-  <path d="M44.5 20.5L39.5 23" stroke="#e2485c" stroke-width="1.4" stroke-linecap="round" opacity="0.92"/>
-  <path d="M46.5 40.5L40.5 37.5" stroke="#e2485c" stroke-width="1.4" stroke-linecap="round" opacity="0.92"/>
-  <path d="M21 45.5L24.5 41.5" stroke="#e2485c" stroke-width="1.4" stroke-linecap="round" opacity="0.92"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>evalanche — E</title>
+  <rect width="32" height="32" rx="7" fill="#130e0b"/>
+  <path d="M26 8H8V24H26M8 16H22" fill="none" stroke="#e2485c" stroke-width="4"/>
 </svg>

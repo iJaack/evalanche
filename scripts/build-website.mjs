@@ -14,6 +14,8 @@ const files = [
   'releases.html',
   'evalanche.css',
   'favicon.svg',
+  'favicon-32.png',
+  'apple-touch-icon.png',
   'social-card.svg',
 ];
 
