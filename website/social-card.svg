@@ -34,5 +34,6 @@
     <tspan x="626" dy="24">// BEAM native token, not AVAX</tspan>
   </text>
 
-  <text x="582" y="562" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="24">Avalanche-first roots • Multi-EVM execution • Open-source infra</text>
+  <text x="582" y="530" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="24">Avalanche-first roots • Multi-EVM execution</text>
+  <text x="582" y="562" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="24">Open-source infra</text>
 </svg>

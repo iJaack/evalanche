@@ -57,6 +57,19 @@ test('code window has no window-control dots', () => {
   assert.doesNotMatch(css, /\.ev-dot\b/);
 });
 
+test('social card preserves the full slogan on two styled lines', () => {
+  const lines = [...read('social-card.svg').matchAll(
+    /<text x="582" y="(530|562)" fill="#bdb5aa" font-family="Inter, Arial, sans-serif" font-size="24">([^<]+)<\/text>/g,
+  )].map(([, y, wording]) => [y, wording]);
+
+  assert.deepEqual(lines, [
+    ['530', 'Avalanche-first roots • Multi-EVM execution'],
+    ['562', 'Open-source infra'],
+  ]);
+  assert.equal(lines.map(([, wording]) => wording).join(' • '),
+    'Avalanche-first roots • Multi-EVM execution • Open-source infra');
+});
+
 test('flat effects, warm shadow and accessible primary states remain', () => {
   for (const asset of assets) {
     assert.doesNotMatch(read(asset), /gradient\(|<(?:linear|radial)Gradient/i, asset);
