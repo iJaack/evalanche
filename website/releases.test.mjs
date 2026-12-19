@@ -31,13 +31,22 @@ function withBuild(packageVersion, files, check, sourceOverrides = {}) {
       else copyFileSync(new URL(file, website), to);
     }
     execFileSync(process.execPath, [join(temporary, 'scripts/build-website.mjs')], { cwd: temporary });
-    check((file) => readFileSync(join(temporary, 'website-dist', file), 'utf8'));
+    check((file, encoding = 'utf8') => readFileSync(join(temporary, 'website-dist', file), encoding));
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
 }
 
-const homeAssets = ['index.html', 'evalanche.css', 'favicon.svg', 'social-card.svg'];
+const icons = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
+const homeAssets = ['index.html', 'evalanche.css', ...icons, 'social-card.svg'];
+
+test('website build copies every favicon byte for byte', () => {
+  withBuild(version, [...homeAssets, 'releases.html'], (output) => {
+    for (const file of icons) {
+      assert.deepEqual(output(file, null), readFileSync(new URL(file, website)), file);
+    }
+  });
+});
 
 test('US-1: the shipping pill links to releases and exposes a name without the arrow', () => {
   const content = pill(read('index.html'));
