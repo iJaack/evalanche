@@ -5,14 +5,14 @@ This file is a short current-state security posture note, not a historical remed
 <!-- GENERATED:vuln-snapshot:start -->
 ## Current Release Snapshot
 
-- Current release: `1.18.0`
+- Current release: `1.18.1`
 - `npm audit --omit=dev` (repository overrides): `0 critical`, `0 high`, `0 moderate`, `0 low`
 
 ## Active Overrides
 
 - `axios`: `1.20.0`
 - `form-data`: `4.0.6`
-- `ws`: `8.21.0`
+- `ws`: `8.23.1`
 - `@protobufjs/utf8`: `1.1.2`
 - `follow-redirects`: `1.16.0`
 - `protobufjs`: `7.6.6`

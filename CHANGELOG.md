@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.1
+
+- **Security:** `send()` now checks the spending policy in wei. It compared the AVAX amount as if it were wei, so whole amounts such as `5` passed any `maxPerTransaction`, `maxPerHour` or `maxPerDay`, and decimal amounts such as `0.1` always threw. Upgrade if you use a spending policy with `send()`.
+- Updates `ws` to 8.23.1 (memory-exhaustion denial of service) and requires `ethers` 6.18.0 or newer.
+
 ## 1.18.0
 
 - Includes the CCTP V2 Avalanche <-> Base work live in 1.17.0-rc.8 (#36): Avalanche and Base can burn native USDC treasury to treasury, and Avalanche, Base and Polygon can receive. Exact approvals, finality 2000, fee bounds, no hooks, enabled chain/domain checks, and Base-to-Avalanche-only burns remain enforced. CCTP stays off until configured; enabling Avalanche <-> Base requires a separate config change and verifier update. `buildCctpBurn` now requires an explicit `destinationDomain`.
