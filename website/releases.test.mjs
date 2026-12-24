@@ -123,6 +123,7 @@ test('the social card shows the three approved release highlights without changi
 
 // Snapshot of the version/date pairs in the supplied npm release data.
 const published = `
+v1.18.1 2026-12-24
 v1.18.0 2026-11-09
 v1.17.0 2026-10-27
 v1.14.0 2026-10-05

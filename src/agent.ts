@@ -410,9 +410,11 @@ export class Evalanche {
    * @returns Transaction hash and receipt
    */
   async send(intent: TransactionIntent): Promise<TransactionResult> {
-    await this._enforcePolicy(intent);
+    // intent.value is in AVAX; the policy works in wei.
+    const valueWei = intent.value ? parseEther(intent.value).toString() : '0';
+    await this._enforcePolicy({ ...intent, value: valueWei });
     const result = await this.transactionBuilder.send(intent);
-    this._recordSpend(intent.to, intent.value ? parseEther(intent.value).toString() : '0', result.hash);
+    this._recordSpend(intent.to, valueWei, result.hash);
     return result;
   }
 
@@ -544,6 +546,7 @@ export class Evalanche {
   /**
    * Enforce the spending policy on a transaction intent.
    * If simulateBeforeSend is enabled, also runs a simulation first.
+   * @param intent - `value` is in wei
    * @internal
    */
   private async _enforcePolicy(intent: { to: string; value?: string; data?: string; gasLimit?: bigint }): Promise<void> {

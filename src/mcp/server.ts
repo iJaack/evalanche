@@ -2766,7 +2766,7 @@ export class EvalancheMCPServer {
             capabilities: { tools: {} },
             serverInfo: {
               name: 'evalanche',
-              version: '1.18.0',
+              version: '1.18.1',
             },
           });
 

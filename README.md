@@ -5,13 +5,11 @@ Avalanche-first agent wallet and execution SDK for AI agents, with multi-EVM sup
 <!-- GENERATED:release-summary:start -->
 ## Current Release
 
-- Latest release: [v1.18.0](docs/releases/RELEASE_NOTES_1.18.0.md)
-- Published package: `evalanche@1.18.0`
+- Latest release: [v1.18.1](docs/releases/RELEASE_NOTES_1.18.1.md)
+- Published package: `evalanche@1.18.1`
 - Current package surface:
-  - Include the rc.8 CCTP V2 Avalanche <-> Base treasury bridge, with native-USDC burns on Avalanche/Base and receives on Avalanche/Base/Polygon.
-  - Add opt-in Hyperliquid withdraw3 with an exact lowercase treasury destination, JS-number domain chainId 421614, and verifier-bound request/intent chainId 421614.
-  - Limit each withdrawal to 35 USDC or a lower `hyperliquidWithdrawMaxUsdc`, and to fresh withdrawable balance with no open positions and a timestamp within T-5min..T+60s.
-  - Persist Hyperliquid timestamps before signatures, including dry-run, audit withdrawal details, and escrow/restore the optional HL nonce file with shape validation and raise-only wallet timestamps.
+  - Fix `send()` so that it checks the spending policy in wei. Whole AVAX amounts could pass any limit, and decimal amounts always failed.
+  - Update `ws` to 8.23.1, which fixes a memory-exhaustion denial of service, and require `ethers` 6.18.0 or newer.
 - Docs:
   - [Release notes](docs/releases/README.md)
   - [Roadmap](ROADMAP.md)
