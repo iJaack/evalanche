@@ -5,6 +5,8 @@
 With no arguments, check this repository. Sites keep a copy of this file and pass
 their own stylesheets and scripts, plus the tokens.css they use:
   python3 .github/design/check_motion.py site/app.css site/app.js vendor/jaack/tokens.css
+Add --cap-only to check just the 280 ms cap, for a bundle vendored before 2.1.0
+that still uses the old easing aliases.
 """
 import ast
 from pathlib import Path
@@ -55,7 +57,7 @@ def expressions(value):
 
 
 def milliseconds(expression, tokens, seen=()):
-    var = re.search(r'var\((--[\w-]+)(?:\s*,\s*([^()]+))?\)', expression)
+    var = re.search(r'var\(\s*(--[\w-]+)\s*(?:,\s*([^()]+))?\)', expression)
     if var:
         name, fallback = var.groups()
         if name in seen:
@@ -178,17 +180,21 @@ def scan(sources):
 
 
 def main(argv=()):
-    paths = [Path(arg) for arg in argv] or [Path('tokens.css'), *Path('components').rglob('*.css'), *Path('components').rglob('*.js'), Path('theme.js'), Path('jaack.css'), Path('jaack.js')]
+    cap_only = '--cap-only' in argv
+    paths = [Path(arg) for arg in argv if arg != '--cap-only'] or [Path('tokens.css'), *Path('components').rglob('*.css'), *Path('components').rglob('*.js'), Path('theme.js'), Path('jaack.css'), Path('jaack.js')]
     missing = [str(path) for path in paths if not path.is_file()]
     if missing:
         print('FAIL: no such file: ' + ', '.join(missing), file=sys.stderr)
         return 1
     failures = scan({str(path): path.read_text() for path in paths})
+    if cap_only:
+        failures = [failure for failure in failures if 'deprecated easing alias' not in failure]
     if failures:
         print('\n'.join('FAIL: ' + failure for failure in failures), file=sys.stderr)
         return 1
     print(f'Motion hard cap: OK ({len(paths)} product files, <= {CAP_MS}ms)')
-    print('Deprecated easing aliases: OK (only :root compatibility definitions allowed)')
+    if not cap_only:
+        print('Deprecated easing aliases: OK (only :root compatibility definitions allowed)')
     return 0
 
 
