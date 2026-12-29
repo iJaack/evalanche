@@ -5,11 +5,13 @@ Avalanche-first agent wallet and execution SDK for AI agents, with multi-EVM sup
 <!-- GENERATED:release-summary:start -->
 ## Current Release
 
-- Latest release: [v1.18.1](docs/releases/RELEASE_NOTES_1.18.1.md)
-- Published package: `evalanche@1.18.1`
+- Latest release: [v1.19.0](docs/releases/RELEASE_NOTES_1.19.0.md)
+- Published package: `evalanche@1.19.0`
 - Current package surface:
-  - Fix `send()` so that it checks the spending policy in wei. Whole AVAX amounts could pass any limit, and decimal amounts always failed.
-  - Update `ws` to 8.23.1, which fixes a memory-exhaustion denial of service, and require `ethers` 6.18.0 or newer.
+  - Pay an x402 V2 seller or accept a payment from an x402 V2 client with the EVM exact scheme and EIP-3009. Sellers can select `UltravioletaFacilitatorClient`.
+  - Reserve payment challenges before settlement and reject invalid amounts, chain IDs and resource URLs.
+  - Run authenticated agent tasks with the A2A 1.0 JSON-RPC server and client.
+  - Use optional eERC private payments on Avalanche and get corrected P-Chain and X-Chain balances and cross-chain transfers.
 - Docs:
   - [Release notes](docs/releases/README.md)
   - [Roadmap](ROADMAP.md)
@@ -143,7 +145,7 @@ Avalanche is the primary path, but Evalanche also supports Robinhood Chain, Base
 
 ## Docs
 
-- [x402 V2 buyer and seller guide](docs/x402-v2.md) (unreleased, SDK only)
+- [x402 V2 buyer and seller guide](docs/x402-v2.md) (SDK only, since 1.19.0)
 
 - [Roadmap](ROADMAP.md)
 - [Release notes](docs/releases/README.md)

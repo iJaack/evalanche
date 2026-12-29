@@ -5,10 +5,12 @@ This is the active roadmap for the repository.
 <!-- GENERATED:roadmap-release:start -->
 ## Latest Shipped Release
 
-- Latest release: [v1.18.1](docs/releases/RELEASE_NOTES_1.18.1.md)
-- Shipped in `v1.18.1`:
-  - Fix `send()` so that it checks the spending policy in wei. Whole AVAX amounts could pass any limit, and decimal amounts always failed.
-  - Update `ws` to 8.23.1, which fixes a memory-exhaustion denial of service, and require `ethers` 6.18.0 or newer.
+- Latest release: [v1.19.0](docs/releases/RELEASE_NOTES_1.19.0.md)
+- Shipped in `v1.19.0`:
+  - Pay an x402 V2 seller or accept a payment from an x402 V2 client with the EVM exact scheme and EIP-3009. Sellers can select `UltravioletaFacilitatorClient`.
+  - Reserve payment challenges before settlement and reject invalid amounts, chain IDs and resource URLs.
+  - Run authenticated agent tasks with the A2A 1.0 JSON-RPC server and client.
+  - Use optional eERC private payments on Avalanche and get corrected P-Chain and X-Chain balances and cross-chain transfers.
 
 ## Current Focus
 
@@ -29,12 +31,10 @@ This is the active roadmap for the repository.
 - Run bounded public RPC, market and LI.FI quote checks daily and at release time; retain timestamped evidence.
 - Completion check: installed SDK serialization regression, audit-error regression, real HTTP timeout/schema tests, consumer audits and live read checks pass.
 
-## Milestone 3: A2A interoperability — reviewed, blocked
+## Milestone 3: A2A interoperability — implemented in v1.19.0
 
-- Review PR #10 against its exact contribution commit and reproduce a local client/server exchange.
-- Authentication bypass and nonstandard transport were reproduced; see [review](docs/reviews/A2A_PR10_REVIEW.md).
-- Next implementation: select a supported A2A version, verify credentials, default to loopback, enforce capability authorization and bound task/request resources.
-- Completion check: unit/regression tests for malformed input, invalid credentials and cancellation plus successful exchange with an independent standard client. Do not merge or advertise native A2A execution until these pass.
+- The [A2A 1.0 JSON-RPC client and server](docs/a2a.md) replace the approach in closed PR #10 and address the [review findings](docs/reviews/A2A_PR10_REVIEW.md).
+- Interoperability tests exercise both directions with the official A2A JavaScript SDK.
 
 ## Following milestones
 

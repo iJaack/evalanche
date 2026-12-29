@@ -7,8 +7,8 @@ Security fixes are applied to the current maintained release line only.
 
 | Version | Supported |
 | ------- | --------- |
-| 1.18.x   | :white_check_mark: |
-| < 1.18   | :x: |
+| 1.19.x   | :white_check_mark: |
+| < 1.19   | :x: |
 
 For current package and release history, see:
 

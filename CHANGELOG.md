@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.19.0
+
+- Add `UltravioletaFacilitatorClient` as an optional x402 V2 facilitator for sellers.
+- Add an A2A 1.0 JSON-RPC server and client for authenticated agent tasks. See [the A2A guide](docs/a2a.md).
 - Add opt-in x402 V2 payments for exact EVM tokens using EIP-3009. Buyers pin the network, asset, domain, recipient and limit. Sellers verify and settle before delivery. The legacy protocol remains the default.
 
 - x402 payment challenges can be redeemed once. Payment signing and verification validate positive decimal amounts, chain IDs, and resource bindings. `AgentServiceHost.serve()` now rejects zero and invalid prices at registration.
