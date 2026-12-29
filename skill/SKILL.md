@@ -390,6 +390,8 @@ agent.transfer({ from: 'C', to: 'P', amount: '25' })
 ### x402 Payment Protocol
 - HTTP 402 Payment Required → parse requirements → sign payment → retry
 - `maxPayment` prevents overspending
+- The SDK supports opt-in x402 V2 exact EIP-3009 payments via `x402V2`. Confirm the chain, token, decimals, domain, recipient and per-request cap before opting in. The MCP tool uses the legacy protocol.
+- Reconcile uncertain payments before retrying. A V2 receipt may accompany an HTTP error.
 
 ### Multi-VM (Avalanche X-Chain, P-Chain)
 - Requires **mnemonic** and `network: 'avalanche'` or `'fuji'`

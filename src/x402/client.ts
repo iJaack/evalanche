@@ -2,6 +2,7 @@ import type { AgentSigner } from '../wallet/signer';
 import { X402Facilitator } from './facilitator';
 import type { PaymentRequirements, PayAndFetchOptions, PayAndFetchResult } from './types';
 import { EvalancheError, EvalancheErrorCode } from '../utils/errors';
+import { exactRequirements, readReceipt, signOffer } from './v2';
 import { safeFetch } from '../utils/safe-fetch';
 
 /**
@@ -11,7 +12,7 @@ import { safeFetch } from '../utils/safe-fetch';
 export class X402Client {
   private readonly facilitator: X402Facilitator;
 
-  constructor(wallet: AgentSigner) {
+  constructor(private readonly wallet: AgentSigner) {
     this.facilitator = new X402Facilitator(wallet);
   }
 
@@ -56,12 +57,22 @@ export class X402Client {
   async payAndFetch(url: string, options: PayAndFetchOptions): Promise<PayAndFetchResult> {
     try {
       const target = new URL(url);
-      // Step 1: Initial request
-      const initialResponse = await safeFetch(target, { timeoutMs: 15_000, maxBytes: 2_000_000,
+      const limit = options.x402V2 && exactRequirements(
+        options.x402V2, options.chainId, options.x402V2.payTo, options.maxPayment,
+      );
+      const request = {
+        timeoutMs: 15_000, maxBytes: 2_000_000,
         method: options.method ?? 'GET',
         headers: options.headers,
         body: options.body,
-      });
+      };
+      if (limit) {
+        const headers = new Headers(request.headers);
+        if (headers.has('PAYMENT-SIGNATURE') || headers.has('x-payment-proof') || headers.has('x-payment')) {
+          throw new Error('Unexpected caller-supplied payment header');
+        }
+      }
+      const initialResponse = await safeFetch(target, request);
 
       // If not 402, return as-is
       if (initialResponse.status !== 402) {
@@ -70,6 +81,28 @@ export class X402Client {
           headers: Object.fromEntries(initialResponse.headers.entries()),
           body: await initialResponse.text(),
         };
+      }
+
+      if (limit) {
+        const { offer, signature } = await signOffer(this.wallet, target, initialResponse.headers, limit);
+        try {
+          const response = await safeFetch(target, {
+            ...request, headers: { ...request.headers, 'PAYMENT-SIGNATURE': signature },
+          });
+          const paymentHash = response.ok || response.headers.has('PAYMENT-RESPONSE')
+            ? readReceipt(response.headers, offer, this.wallet.address)
+            : undefined;
+          return {
+            status: response.status, headers: Object.fromEntries(response.headers.entries()),
+            body: await response.text(), paymentHash,
+          };
+        } catch (error) {
+          throw new EvalancheError(
+            'x402 V2 payment sent. Check settlement before retrying.',
+            EvalancheErrorCode.X402_PAYMENT_FAILED,
+            error instanceof Error ? error : undefined,
+          );
+        }
       }
 
       // Step 2: Parse payment requirements
@@ -91,13 +124,8 @@ export class X402Client {
       });
 
       // Step 5: Retry with payment proof
-      const paidResponse = await safeFetch(target, { timeoutMs: 15_000, maxBytes: 2_000_000,
-        method: options.method ?? 'GET',
-        headers: {
-          ...options.headers,
-          'x-payment-proof': proof,
-        },
-        body: options.body,
+      const paidResponse = await safeFetch(target, {
+        ...request, headers: { ...request.headers, 'x-payment-proof': proof },
       });
 
       return {

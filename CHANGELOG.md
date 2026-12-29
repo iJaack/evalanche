@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add opt-in x402 V2 payments for exact EVM tokens using EIP-3009. Buyers pin the network, asset, domain, recipient and limit. Sellers verify and settle before delivery. The legacy protocol remains the default.
+
 - x402 payment challenges can be redeemed once. Payment signing and verification validate positive decimal amounts, chain IDs, and resource bindings. `AgentServiceHost.serve()` now rejects zero and invalid prices at registration.
 
 - Fuji's default C-Chain RPC is now `https://api.avax-test.network/ext/bc/C/rpc`. The Routescan testnet RPC that came first returns 404, so every Fuji call without `rpcOverride` failed.

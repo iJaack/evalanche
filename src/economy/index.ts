@@ -34,6 +34,7 @@ export { DiscoveryClient } from './discovery';
 
 // Service Host (x402 server-side)
 export { AgentServiceHost } from './service';
+export type { AgentServiceHostOptions, ServiceEndpoint } from './service';
 
 // Negotiation
 export { NegotiationClient } from './negotiation';

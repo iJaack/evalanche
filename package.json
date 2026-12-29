@@ -58,6 +58,8 @@
     "@nktkas/hyperliquid": "^0.33.3",
     "@scure/bip32": "1.7.0",
     "@solana/addresses": "8.5.0",
+    "@x402/core": "2.35.0",
+    "@x402/evm": "2.35.0",
     "ethers": "^6.18.0",
     "viem": "^2.47.6"
   },

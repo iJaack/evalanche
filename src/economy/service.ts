@@ -2,7 +2,10 @@ import { randomBytes } from 'crypto';
 import { verifyMessage } from 'ethers';
 import { EvalancheError, EvalancheErrorCode } from '../utils/errors';
 import { X402Facilitator } from '../x402/facilitator';
-import type { PaymentProofPayload, PaymentRequirements } from '../x402/types';
+import type { PaymentProofPayload, PaymentRequirements, X402V2Token } from '../x402/types';
+import { assertSafeUrl } from '../utils/safe-fetch';
+import { exactRequirements } from '../x402/v2';
+import { V2Seller, type V2Facilitator } from '../x402/v2-server';
 import { normalizePaymentChainId, parsePaymentAmount } from '../x402/validation';
 
 interface PaymentChallenge {
@@ -25,6 +28,8 @@ export interface ServiceEndpoint {
   chainId: number;
   /** The handler function that produces the response content */
   handler: (body?: string) => Promise<string> | string;
+  /** Use V2 exact EIP-3009 payments at this canonical HTTPS resource. */
+  x402V2?: X402V2Token & { resourceUrl: string };
   /**
    * Verification mode for incoming proofs. `settled` requires the host-level
    * settlement verifier to confirm payment before serving. `signed-intent`
@@ -47,6 +52,8 @@ export type SettlementVerifier = (
 
 export interface AgentServiceHostOptions {
   settlementVerifier?: SettlementVerifier;
+  /** Trusted V2 facilitator, e.g. an @x402/core HTTPFacilitatorClient. */
+  facilitatorClient?: V2Facilitator;
 }
 
 /** A received and verified payment */
@@ -103,6 +110,7 @@ export interface RevenueSummary {
 export class AgentServiceHost {
   private static readonly CHALLENGE_TTL_MS = 5 * 60 * 1000;
   private readonly _agentAddress: string;
+  private readonly _seller?: V2Seller;
   private readonly _settlementVerifier?: SettlementVerifier;
   private readonly _endpoints: Map<string, ServiceEndpoint> = new Map();
   private readonly _payments: ReceivedPayment[] = [];
@@ -110,6 +118,7 @@ export class AgentServiceHost {
 
   constructor(agentAddress: string, options: AgentServiceHostOptions = {}) {
     this._agentAddress = agentAddress;
+    if (options.facilitatorClient) this._seller = new V2Seller(options.facilitatorClient);
     this._settlementVerifier = options.settlementVerifier;
   }
 
@@ -135,6 +144,18 @@ export class AgentServiceHost {
     if (chainId === undefined) {
       throw new EvalancheError('Endpoint requires a valid chain ID', EvalancheErrorCode.DISCOVERY_ERROR);
     }
+    if (endpoint.x402V2) {
+      const resource = assertSafeUrl(endpoint.x402V2.resourceUrl);
+      if (!this._seller || endpoint.paymentMode === 'signed-intent' ||
+          resource.pathname !== endpoint.path || resource.hash || resource.username || resource.password) {
+        throw new EvalancheError(
+          'V2 requires a facilitator, settlement and a matching resource URL',
+          EvalancheErrorCode.DISCOVERY_ERROR,
+        );
+      }
+      exactRequirements(endpoint.x402V2, chainId, this._agentAddress, endpoint.price);
+      endpoint = { ...endpoint, x402V2: Object.freeze({ ...endpoint.x402V2, resourceUrl: resource.href }) };
+    }
     this._endpoints.set(endpoint.path, { ...endpoint, chainId });
   }
 
@@ -157,7 +178,7 @@ export class AgentServiceHost {
    *
    * @param path - Endpoint path
    * @param body - Optional request body
-   * @param paymentProof - Base64-encoded payment proof (from x-payment-proof header)
+   * @param paymentProof - PAYMENT-SIGNATURE for V2, x-payment-proof for legacy
    * @returns Object with status code and body
    */
   async handleRequest(
@@ -170,29 +191,36 @@ export class AgentServiceHost {
       return { status: 404, headers: {}, body: JSON.stringify({ error: `No endpoint at ${path}` }) };
     }
 
-    // No payment proof — return 402 challenge
-    if (!paymentProof) {
-      const requirements = this._createRequirements(path, body, endpoint);
-      return {
-        status: 402,
-        headers: { 'x-payment-requirements': JSON.stringify(requirements) },
-        body: JSON.stringify({ error: 'Payment required', requirements }),
-      };
-    }
-
-    // Verify payment proof
-    const verification = await this._verifyPaymentProof(paymentProof, endpoint, path, body);
-    if (!verification.valid) {
-      return {
-        status: 403,
-        headers: {},
-        body: JSON.stringify({ error: verification.reason }),
-      };
+    let payer: string;
+    const headers: Record<string, string> = { 'content-type': 'application/json' };
+    if (endpoint.x402V2) {
+      const result = await this._seller!.accept({
+        x402Version: 2,
+        resource: { url: endpoint.x402V2.resourceUrl, mimeType: 'application/json' },
+        accepts: [exactRequirements(endpoint.x402V2, endpoint.chainId, this._agentAddress, endpoint.price)],
+      }, paymentProof);
+      if ('status' in result) return result;
+      payer = result.payer;
+      Object.assign(headers, result.headers);
+    } else {
+      if (!paymentProof) {
+        const requirements = this._createRequirements(path, body, endpoint);
+        return {
+          status: 402,
+          headers: { 'x-payment-requirements': JSON.stringify(requirements) },
+          body: JSON.stringify({ error: 'Payment required', requirements }),
+        };
+      }
+      const verification = await this._verifyPaymentProof(paymentProof, endpoint, path, body);
+      if (!verification.valid) {
+        return { status: 403, headers: {}, body: JSON.stringify({ error: verification.reason }) };
+      }
+      payer = verification.payer!;
     }
 
     // Record the payment
     this._payments.push({
-      from: verification.payer!,
+      from: payer,
       amount: endpoint.price,
       currency: endpoint.currency,
       chainId: endpoint.chainId,
@@ -201,12 +229,13 @@ export class AgentServiceHost {
     });
 
     // Execute the handler
-    const content = await endpoint.handler(body);
-    return {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-      body: content,
-    };
+    try {
+      return { status: 200, headers, body: await endpoint.handler(body) };
+    } catch (error) {
+      if (!endpoint.x402V2) throw error;
+      // Preserve the receipt even when the paid handler fails.
+      return { status: 500, headers, body: JSON.stringify({ error: 'Handler failed after settlement' }) };
+    }
   }
 
   /** Get revenue summary across all endpoints */

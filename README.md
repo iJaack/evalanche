@@ -143,6 +143,8 @@ Avalanche is the primary path, but Evalanche also supports Robinhood Chain, Base
 
 ## Docs
 
+- [x402 V2 buyer and seller guide](docs/x402-v2.md) (unreleased, SDK only)
+
 - [Roadmap](ROADMAP.md)
 - [Release notes](docs/releases/README.md)
 - [Release process](RELEASING.md)
