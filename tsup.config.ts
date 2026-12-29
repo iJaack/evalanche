@@ -63,6 +63,10 @@ export default defineConfig([
     target: 'node20',
     banner: { js: '#!/usr/bin/env node' },
     outDir: 'dist/signer',
+    // Keep the packed SDK below the existing size cap without renaming identifiers.
+    esbuildOptions(options) {
+      options.minifyWhitespace = true;
+    },
     onSuccess: 'node scripts/copy-flock-helper.mjs',
   },
 ]);

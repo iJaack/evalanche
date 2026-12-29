@@ -96,7 +96,7 @@ export type { AgentIdentity, IdentityConfig, TrustLevel } from './identity/types
 export { ReputationReporter } from './reputation/reporter';
 export type { FeedbackSubmission } from './reputation/types';
 
-export { X402Client, X402Facilitator } from './x402';
+export { X402Client, X402Facilitator, UltravioletaFacilitatorClient } from './x402';
 export type { PaymentRequirements, PayAndFetchOptions, PayAndFetchResult, X402V2Token } from './x402';
 
 export { BridgeClient, LiFiClient, GasZipClient, NATIVE_TOKEN } from './bridge';
