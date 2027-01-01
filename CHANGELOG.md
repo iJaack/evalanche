@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.19.1
+
+- Install Evalanche with ws 8.23.4 without adding npm overrides.
+- Use strict engine checks on Node 20.19.2 and Node 22.
+- Update esbuild to 0.28.2 and Vitest to 4.1.12.
+
 ## 1.19.0
 
 - Add `UltravioletaFacilitatorClient` as an optional x402 V2 facilitator for sellers.

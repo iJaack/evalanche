@@ -4,6 +4,7 @@ Versioned release notes live in this folder.
 
 Latest releases:
 
+- [v1.19.1](RELEASE_NOTES_1.19.1.md)
 - [v1.19.0](RELEASE_NOTES_1.19.0.md)
 - [v1.18.1](RELEASE_NOTES_1.18.1.md)
 - [v1.18.0](RELEASE_NOTES_1.18.0.md)

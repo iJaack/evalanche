@@ -5,8 +5,8 @@ Evalanche uses a tag-driven GitHub Actions release workflow.
 <!-- GENERATED:release-process:start -->
 ## Current Release Automation
 
-- Current release line: `v1.19.0`
-- Release notes path: `docs/releases/RELEASE_NOTES_1.19.0.md`
+- Current release line: `v1.19.1`
+- Release notes path: `docs/releases/RELEASE_NOTES_1.19.1.md`
 - Required workflow checks:
   - release integrity and notes coverage
   - `npm test`

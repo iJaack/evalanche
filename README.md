@@ -5,13 +5,12 @@ Avalanche-first agent wallet and execution SDK for AI agents, with multi-EVM sup
 <!-- GENERATED:release-summary:start -->
 ## Current Release
 
-- Latest release: [v1.19.0](docs/releases/RELEASE_NOTES_1.19.0.md)
-- Published package: `evalanche@1.19.0`
+- Latest release: [v1.19.1](docs/releases/RELEASE_NOTES_1.19.1.md)
+- Published package: `evalanche@1.19.1`
 - Current package surface:
-  - Pay an x402 V2 seller or accept a payment from an x402 V2 client with the EVM exact scheme and EIP-3009. Sellers can select `UltravioletaFacilitatorClient`.
-  - Reserve payment challenges before settlement and reject invalid amounts, chain IDs and resource URLs.
-  - Run authenticated agent tasks with the A2A 1.0 JSON-RPC server and client.
-  - Use optional eERC private payments on Avalanche and get corrected P-Chain and X-Chain balances and cross-chain transfers.
+  - Install Evalanche with ws 8.23.4 without adding npm overrides.
+  - Use strict engine checks on Node 20.19.2 and Node 22.
+  - Update esbuild to 0.28.2 and Vitest to 4.1.12.
 - Docs:
   - [Release notes](docs/releases/README.md)
   - [Roadmap](ROADMAP.md)
