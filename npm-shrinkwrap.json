@@ -1,12 +1,12 @@
 {
   "name": "evalanche",
-  "version": "1.19.1",
+  "version": "1.19.2",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "evalanche",
-      "version": "1.19.1",
+      "version": "1.19.2",
       "license": "MIT",
       "dependencies": {
         "@adraffy/ens-normalize": "1.11.1",
@@ -19,7 +19,7 @@
         "@x402/evm": "2.35.0",
         "aes-js": "4.0.0-beta.5",
         "tslib": "2.7.0",
-        "viem": "^2.47.6",
+        "viem": "^2.58.19",
         "ws": "8.23.4"
       },
       "bin": {
@@ -3615,9 +3615,9 @@
       }
     },
     "node_modules/viem": {
-      "version": "2.58.16",
-      "resolved": "https://registry.npmjs.org/viem/-/viem-2.58.16.tgz",
-      "integrity": "sha512-Fitjo4F1+8wCfT7N/Qd8tx9dPCXmaWJbGdN3vbdMnRgNhNZ4bhkypj5RtfsNfsAjByzr9ZvebOs24aXU+XqdAg==",
+      "version": "2.58.19",
+      "resolved": "https://registry.npmjs.org/viem/-/viem-2.58.19.tgz",
+      "integrity": "sha512-gIijPHVSsFefv4V4hddDGB4p6D/7SRnqpnKGZavBjA5Vdu0GibikDwPLl6BWEhlO2XMhjzXpgfsfEyWSIs8Q1Q==",
       "funding": [
         {
           "type": "github",
@@ -3633,7 +3633,7 @@
         "abitype": "1.2.3",
         "isows": "1.0.7",
         "ox": "0.16.9",
-        "ws": "8.23.1"
+        "ws": "8.23.4"
       },
       "peerDependencies": {
         "mppx": ">=0.17.0",

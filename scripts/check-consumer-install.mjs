@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { checkRegistryInstall } from './check-registry-install.mjs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,6 +20,7 @@ export async function checkConsumerInstall({ packJsonFile, out } = {}) {
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const checks = [];
   try {
+    await checkRegistryInstall(archive, pack.integrity, path.join(temp, 'registry'), npm);
     for (const mode of ['plain', 'full', 'omit-optional']) {
       const cwd = path.join(temp, mode);
       await fs.mkdir(cwd);

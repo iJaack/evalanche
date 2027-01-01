@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.19.2
+
+- Run npm ci on npm 10 after installing Evalanche from the registry.
+- Keep development tools and platform-specific build binaries out of the published shrinkwrap.
+- Align viem with ws 8.23.4 and test clean installs through a local registry fixture.
+
 ## 1.19.1
 
 - Install Evalanche with ws 8.23.4 without adding npm overrides.

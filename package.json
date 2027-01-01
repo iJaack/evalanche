@@ -1,6 +1,6 @@
 {
   "name": "evalanche",
-  "version": "1.19.1",
+  "version": "1.19.2",
   "description": "Multi-EVM agent wallet SDK with unified holdings discovery, onchain identity (ERC-8004), x402 payments, cross-chain liquidity (Li.Fi + Gas.zip), prediction markets, DeFi, and perpetual futures",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -30,7 +30,9 @@
     "test:watch": "vitest",
     "refresh:release-docs": "node scripts/refresh-release-docs.mjs",
     "sync:defillama-registry": "node scripts/sync-defillama-registry.mjs",
-    "smoke:live": "node scripts/live-read-smoke.mjs"
+    "smoke:live": "node scripts/live-read-smoke.mjs",
+    "prepack": "node scripts/pack-runtime-lock.mjs prepare",
+    "postpack": "node scripts/pack-runtime-lock.mjs restore"
   },
   "keywords": [
     "avalanche",
@@ -64,7 +66,7 @@
     "@x402/evm": "2.35.0",
     "aes-js": "4.0.0-beta.5",
     "tslib": "2.7.0",
-    "viem": "^2.47.6",
+    "viem": "^2.58.19",
     "ws": "8.23.4"
   },
   "peerDependencies": {

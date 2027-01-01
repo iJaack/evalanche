@@ -5,12 +5,12 @@ Avalanche-first agent wallet and execution SDK for AI agents, with multi-EVM sup
 <!-- GENERATED:release-summary:start -->
 ## Current Release
 
-- Latest release: [v1.19.1](docs/releases/RELEASE_NOTES_1.19.1.md)
-- Published package: `evalanche@1.19.1`
+- Latest release: [v1.19.2](docs/releases/RELEASE_NOTES_1.19.2.md)
+- Published package: `evalanche@1.19.2`
 - Current package surface:
-  - Install Evalanche with ws 8.23.4 without adding npm overrides.
-  - Use strict engine checks on Node 20.19.2 and Node 22.
-  - Update esbuild to 0.28.2 and Vitest to 4.1.12.
+  - Run npm ci on npm 10 after installing Evalanche from the registry.
+  - Keep development tools and platform-specific build binaries out of the published shrinkwrap.
+  - Align viem with ws 8.23.4 and test clean installs through a local registry fixture.
 - Docs:
   - [Release notes](docs/releases/README.md)
   - [Roadmap](ROADMAP.md)

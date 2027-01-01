@@ -5,8 +5,8 @@ Evalanche uses a tag-driven GitHub Actions release workflow.
 <!-- GENERATED:release-process:start -->
 ## Current Release Automation
 
-- Current release line: `v1.19.1`
-- Release notes path: `docs/releases/RELEASE_NOTES_1.19.1.md`
+- Current release line: `v1.19.2`
+- Release notes path: `docs/releases/RELEASE_NOTES_1.19.2.md`
 - Required workflow checks:
   - release integrity and notes coverage
   - `npm test`
@@ -82,3 +82,5 @@ Run the public read gate with `npm run smoke:live`. Release assets include `cons
 ## Release dependency pins
 
 GitHub Actions are pinned to verified full commit SHAs. ClawHub is pinned to `0.23.3` and uses a separate Node 22 setup; SDK validation and npm publication retain the Node 20 release runtime. Review and validate each pin update. Every release tag must be contained in `origin/main` before dependency installation or publication, even when generated docs do not change.
+
+Use npm pack with lifecycle scripts enabled. The prepack hook temporarily removes development dependencies from both published manifests so npm 10 consumers can run npm ci. The postpack hook restores the repository files. If packing is interrupted and .evalanche-pack-backup exists, run npm run postpack before editing the manifests. The consumer check serves the actual archive as a registry package and runs npm install followed by npm ci.
