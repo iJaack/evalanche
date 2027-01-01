@@ -9,8 +9,5 @@
   "tiny-secp256k1": "1.1.7",
   "tsup": {
     "esbuild": "0.28.2"
-  },
-  "@solana/errors": {
-    "commander": "14.0.3"
   }
 }
