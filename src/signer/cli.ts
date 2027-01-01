@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * evalanche-signer — holds the treasury key and signs only approved intents.
  *
